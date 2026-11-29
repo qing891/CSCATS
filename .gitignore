@@ -1,0 +1,31 @@
+# 后端
+backend/target/
+*.class
+*.log
+
+# 前端
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/*.timestamp-*.mjs
+
+# 前端构建产物输出到后端 static，不入库
+backend/src/main/resources/static/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# 环境与密钥（真实配置放仓库外）
+.env
+.env.*
+application-prod.yml
+!application-prod.yml.example
+
+# 本地数据库配置（含口令，不提交）
+backend/src/main/resources/application-dev.yml
+
+# 运行期产物
+uploads/
+*.tmp

@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>登录 · 竞遇</title>
+  <link rel="stylesheet" href="/lib/layui/css/layui.css" />
+  <style>
+    :root {
+      --c-primary: #1F6B58;
+      --c-primary-deep: #175446;
+      --c-primary-hover: #2A7D67;
+      --c-sage: #A9C3B6;
+      --c-bg: #F5F3EC;
+      --c-panel: #F7F7F4;
+      --c-surface: #FFFFFF;
+      --c-text: #1F2A24;
+      --c-text-sub: #6B7169;
+      --c-border: #DCD8CC;
+      --c-gold: #C9B07A;
+      --c-gold-soft: #E9DFC4;
+      --radius: 6px;
+      --font-serif: "Songti SC", "STSong", "SimSun", "Noto Serif SC", serif;
+      --font-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+      --font-latin: "Segoe UI", system-ui, sans-serif;
+      /* 右侧登录区整体居中；左侧标题组用同一锚点，保持与“登录”水平对齐 */
+      --auth-top: max(96px, calc(50vh - 200px));
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { margin: 0; height: 100%; }
+
+    body {
+      color: var(--c-text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 22px;
+      background: var(--c-bg);
+    }
+
+    .auth {
+      display: grid;
+      grid-template-columns: 1.08fr 1fr;
+      min-height: 100vh;
+    }
+
+    /* ---------- 左侧海报 ---------- */
+    .poster {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: var(--auth-top) 64px 48px;
+      overflow: hidden;
+      background:
+        radial-gradient(900px 520px at 8% 106%, rgba(169, 195, 182, 0.35), transparent 62%),
+        linear-gradient(135deg, #F7F5EE 0%, #F1EFE6 55%, #EEF1E9 100%);
+      border-right: 1px solid rgba(31, 107, 88, 0.08);
+    }
+
+    .poster__arc {
+      position: absolute;
+      top: -230px;
+      left: -230px;
+      width: 640px;
+      height: 640px;
+      border-radius: 50%;
+      border: 88px solid rgba(31, 107, 88, 0.13);
+      pointer-events: none;
+    }
+
+    .poster__arc::after {
+      content: "";
+      position: absolute;
+      inset: -104px;
+      border-radius: 50%;
+      border: 1px solid rgba(31, 107, 88, 0.08);
+    }
+
+    .poster__content {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      max-width: 560px;
+    }
+
+    .poster__headline {
+      display: flex;
+      align-items: baseline;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .poster__headline h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(64px, 7vw, 90px);
+      line-height: 1.04;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--c-primary-deep);
+    }
+
+    .poster__headline span {
+      font-family: var(--font-latin);
+      font-size: 17px;
+      letter-spacing: 0.02em;
+      color: var(--c-text-sub);
+    }
+
+    .poster__lead {
+      margin: 22px 0 0;
+      font-family: var(--font-serif);
+      font-size: clamp(26px, 2.8vw, 36px);
+      line-height: 1.42;
+      font-weight: 600;
+      color: var(--c-primary-deep);
+    }
+
+    .poster__art {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .poster__art svg {
+      width: 100%;
+      height: 100%;
+      max-height: 360px;
+    }
+
+    .poster__features {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      gap: 56px;
+      margin-top: 8px;
+    }
+
+    .feature b {
+      display: block;
+      font-family: var(--font-latin);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--c-text);
+    }
+
+    .feature span {
+      display: block;
+      margin-top: 2px;
+      font-size: 13px;
+      color: var(--c-text-sub);
+    }
+
+    /* ---------- 右侧表单 ---------- */
+    .panel {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 56px 40px;
+      background: var(--c-panel);
+    }
+
+    .panel__logo {
+      position: absolute;
+      top: 24px;
+      right: 40px;
+      display: block;
+    }
+
+    .panel__logo img {
+      display: block;
+      height: 34px;
+      width: auto;
+    }
+
+    .panel__body {
+      width: 100%;
+      max-width: 372px;
+    }
+
+    .panel__body h2 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 34px;
+      line-height: 44px;
+      font-weight: 700;
+      color: var(--c-text);
+    }
+
+    .panel__body .sub {
+      margin: 8px 0 34px;
+      color: var(--c-text-sub);
+      font-size: 13px;
+    }
+
+    .field { margin-bottom: 20px; }
+
+    .field label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 13px;
+      color: var(--c-text-sub);
+    }
+
+    .layui-input {
+      height: 46px;
+      padding: 0 14px;
+      border-radius: var(--radius);
+      border-color: var(--c-border);
+      background: var(--c-surface);
+      font-size: 14px;
+      color: var(--c-text);
+      transition: border-color 120ms ease, box-shadow 120ms ease;
+    }
+
+    .layui-input::placeholder { color: #A7ABA3; }
+
+    .layui-input:focus {
+      border-color: var(--c-primary) !important;
+      box-shadow: 0 0 0 3px rgba(31, 107, 88, 0.12);
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 48px;
+      margin-top: 10px;
+      border: none;
+      border-radius: var(--radius);
+      background: var(--c-primary);
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      letter-spacing: 0.18em;
+      cursor: pointer;
+      transition: background 120ms ease, transform 120ms ease;
+    }
+
+    .btn-primary:hover { background: var(--c-primary-hover); }
+    .btn-primary:active { transform: translateY(1px); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .switch {
+      margin: 20px 0 0;
+      font-size: 13px;
+      color: var(--c-text-sub);
+    }
+
+    .switch a {
+      color: var(--c-primary);
+      text-decoration: none;
+    }
+
+    .switch a:hover { text-decoration: underline; }
+
+    @media (max-width: 1080px) {
+      .auth { grid-template-columns: 1fr; }
+      .poster { display: none; }
+      .panel { min-height: 100vh; padding-top: 64px; }
+      .panel__logo { right: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="auth">
+    <aside class="poster">
+      <div class="poster__arc"></div>
+
+      <div class="poster__content">
+        <div class="poster__headline">
+          <h1>竞遇</h1>
+          <span>Meet for Competition</span>
+        </div>
+        <p class="poster__lead">接住每一份参赛的热忱，<br />帮你找到同行之人。</p>
+
+        <div class="poster__art">
+          <svg viewBox="40 66 480 220" role="img" aria-label="奖杯与协作网络">
+            <!-- 网络连线 -->
+            <g stroke="#1F6B58" stroke-opacity="0.16" stroke-width="1">
+              <line x1="52" y1="226" x2="118" y2="192" />
+              <line x1="118" y1="192" x2="180" y2="216" />
+              <line x1="180" y1="216" x2="232" y2="180" />
+              <line x1="232" y1="180" x2="328" y2="180" />
+              <line x1="328" y1="180" x2="382" y2="216" />
+              <line x1="382" y1="216" x2="444" y2="192" />
+              <line x1="444" y1="192" x2="508" y2="226" />
+              <line x1="118" y1="192" x2="152" y2="144" />
+              <line x1="382" y1="216" x2="412" y2="146" />
+              <line x1="232" y1="180" x2="210" y2="128" />
+              <line x1="328" y1="180" x2="352" y2="126" />
+            </g>
+            <g fill="#1F6B58">
+              <circle cx="52" cy="226" r="4" fill-opacity="0.30" />
+              <circle cx="118" cy="192" r="4.5" fill-opacity="0.26" />
+              <circle cx="180" cy="216" r="3.5" fill-opacity="0.22" />
+              <circle cx="232" cy="180" r="4" fill-opacity="0.26" />
+              <circle cx="328" cy="180" r="4" fill-opacity="0.26" />
+              <circle cx="382" cy="216" r="4.5" fill-opacity="0.24" />
+              <circle cx="444" cy="192" r="5.5" fill-opacity="0.30" />
+              <circle cx="508" cy="226" r="3.5" fill-opacity="0.20" />
+              <circle cx="152" cy="144" r="3" fill-opacity="0.18" />
+              <circle cx="412" cy="146" r="3.5" fill-opacity="0.18" />
+              <circle cx="210" cy="128" r="3" fill-opacity="0.16" />
+              <circle cx="352" cy="126" r="3" fill-opacity="0.16" />
+            </g>
+
+            <!-- 底座阴影 -->
+            <ellipse cx="280" cy="262" rx="108" ry="11" fill="#1F6B58" fill-opacity="0.10" />
+
+            <!-- 奖杯 -->
+            <g>
+              <!-- 杯柄 -->
+              <path d="M216 100 h-20 a26 26 0 0 0 26 32" fill="none" stroke="#C9B07A" stroke-width="7" stroke-linecap="round" />
+              <path d="M344 100 h20 a26 26 0 0 1 -26 32" fill="none" stroke="#C9B07A" stroke-width="7" stroke-linecap="round" />
+              <!-- 杯身 -->
+              <path d="M216 90 h128 v36 c0 38 -29 64 -64 64 s-64 -26 -64 -64 z"
+                    fill="#EFE6CE" stroke="#C9B07A" stroke-width="3" />
+              <!-- 杯口 -->
+              <rect x="212" y="78" width="136" height="12" rx="6" fill="#E4D7B4" stroke="#C9B07A" stroke-width="2" />
+              <!-- 杯身高光 -->
+              <path d="M238 104 v20 c0 26 16 48 38 58" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="7" stroke-linecap="round" />
+              <!-- 立柱与托盘 -->
+              <rect x="272" y="190" width="16" height="24" rx="3" fill="#C9B07A" />
+              <rect x="260" y="212" width="40" height="8" rx="3" fill="#B79D64" />
+              <!-- 底座 -->
+              <rect x="222" y="220" width="116" height="14" rx="5" fill="#1F6B58" />
+              <rect x="236" y="234" width="88" height="12" rx="4" fill="#2A7D67" />
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="poster__features">
+        <div class="feature">
+          <b>Competition Aggregation</b>
+          <span>竞赛聚合</span>
+        </div>
+        <div class="feature">
+          <b>Team Matching</b>
+          <span>组队招募</span>
+        </div>
+        <div class="feature">
+          <b>Intelligent Recommendation</b>
+          <span>智能推荐</span>
+        </div>
+      </div>
+    </aside>
+
+    <section class="panel">
+      <div class="panel__logo"><img src="/brand/logo.png" alt="竞遇" /></div>
+
+      <div class="panel__body">
+        <h2>登录</h2>
+        <p class="sub">使用账号与密码进入系统</p>
+
+        <form class="layui-form" id="loginForm" onsubmit="return false;">
+          <div class="field">
+            <label for="username">账号</label>
+            <input id="username" name="username" type="text" class="layui-input" placeholder="请输入账号" autocomplete="username" />
+          </div>
+          <div class="field">
+            <label for="password">密码</label>
+            <input id="password" name="password" type="password" class="layui-input" placeholder="请输入密码" autocomplete="current-password" />
+          </div>
+          <button type="button" class="btn-primary" id="loginBtn">登 录</button>
+        </form>
+
+        <p class="switch">还没有账号？<a href="/register.html">立即注册</a></p>
+      </div>
+    </section>
+  </div>
+
+  <script src="/lib/jquery.min.js"></script>
+  <script src="/lib/layui/layui.js"></script>
+  <script>
+    layui.use(['layer'], function () {
+      var layer = layui.layer;
+      var $btn = $('#loginBtn');
+
+      function submit() {
+        var username = $.trim($('#username').val());
+        var password = $('#password').val();
+        if (!username) { layer.msg('请输入账号'); return; }
+        if (!password) { layer.msg('请输入密码'); return; }
+
+        $btn.prop('disabled', true).text('登录中…');
+        $.ajax({
+          url: '/api/auth/login',
+          type: 'POST',
+          contentType: 'application/json',
+          dataType: 'json',
+          xhrFields: { withCredentials: true },
+          data: JSON.stringify({ username: username, password: password }),
+          success: function (res) {
+            if (res.code === 0) {
+              layer.msg('登录成功', { time: 500 });
+              var role = res.data && res.data.role;
+              setTimeout(function () {
+                window.location.href = role === 'ADMIN' ? '/admin/dashboard' : '/competitions';
+              }, 300);
+            } else {
+              layer.msg(res.message || '登录失败');
+            }
+          },
+          error: function () {
+            layer.msg('网络异常，请稍后重试');
+          },
+          complete: function () {
+            $btn.prop('disabled', false).text('登 录');
+          }
+        });
+      }
+
+      $btn.on('click', submit);
+      $('#password').on('keydown', function (e) {
+        if (e.key === 'Enter') { submit(); }
+      });
+    });
+  </script>
+</body>
+</html>

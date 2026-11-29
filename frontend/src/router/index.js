@@ -1,0 +1,62 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import { getMe } from '@/api/auth'
+import Placeholder from '@/views/Placeholder.vue'
+import AdminDashboard from '@/views/AdminDashboard.vue'
+
+const routes = [
+  { path: '/', redirect: '/competitions' },
+
+  // 学生端
+  { path: '/competitions', component: Placeholder, meta: { layout: 'student', title: '竞赛广场' } },
+  { path: '/competitions/:id', component: Placeholder, meta: { layout: 'student', title: '竞赛详情' } },
+  { path: '/recruitments', component: Placeholder, meta: { layout: 'student', title: '组队广场' } },
+  { path: '/recruitments/create', component: Placeholder, meta: { layout: 'student', title: '发布招募' } },
+  { path: '/recruitments/:id', component: Placeholder, meta: { layout: 'student', title: '招募详情' } },
+  { path: '/teams', component: Placeholder, meta: { layout: 'student', title: '我的队伍' } },
+  { path: '/teams/:id', component: Placeholder, meta: { layout: 'student', title: '队伍详情' } },
+  { path: '/applications', component: Placeholder, meta: { layout: 'student', title: '我的申请' } },
+  { path: '/favorites', component: Placeholder, meta: { layout: 'student', title: '我的收藏' } },
+  { path: '/matches', component: Placeholder, meta: { layout: 'student', title: '智能匹配' } },
+  { path: '/profile', component: Placeholder, meta: { layout: 'student', title: '个人档案' } },
+  { path: '/notifications', component: Placeholder, meta: { layout: 'student', title: '消息中心' } },
+  { path: '/announcements', component: Placeholder, meta: { layout: 'student', title: '公告' } },
+  { path: '/announcements/:id', component: Placeholder, meta: { layout: 'student', title: '公告详情' } },
+
+  // 管理端
+  { path: '/admin', redirect: '/admin/dashboard' },
+  { path: '/admin/dashboard', component: AdminDashboard, meta: { layout: 'admin', role: 'ADMIN', title: '仪表盘' } },
+  { path: '/admin/competitions', component: Placeholder, meta: { layout: 'admin', role: 'ADMIN', title: '竞赛管理' } },
+  { path: '/admin/tags', component: Placeholder, meta: { layout: 'admin', role: 'ADMIN', title: '标签字典' } },
+  { path: '/admin/teams', component: Placeholder, meta: { layout: 'admin', role: 'ADMIN', title: '招募监控' } },
+  { path: '/admin/teams/:id', component: Placeholder, meta: { layout: 'admin', role: 'ADMIN', title: '队伍详情' } },
+  { path: '/admin/users', component: Placeholder, meta: { layout: 'admin', role: 'ADMIN', title: '用户管理' } },
+  { path: '/admin/users/:id', component: Placeholder, meta: { layout: 'admin', role: 'ADMIN', title: '用户详情' } },
+  { path: '/admin/announcements', component: Placeholder, meta: { layout: 'admin', role: 'ADMIN', title: '公告管理' } },
+  { path: '/admin/logs', component: Placeholder, meta: { layout: 'admin', role: 'ADMIN', title: '操作日志' } },
+
+  { path: '/403', component: Placeholder, meta: { layout: 'student', title: '无权限访问' } },
+  { path: '/:pathMatch(.*)*', component: Placeholder, meta: { layout: 'student', title: '页面不存在' } }
+]
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes
+})
+
+router.beforeEach(async (to) => {
+  try {
+    const user = await getMe()
+    if (!user) {
+      window.location.href = '/login.html'
+      return false
+    }
+    if (to.meta.role && to.meta.role !== user.role) {
+      return '/403'
+    }
+    return true
+  } catch (e) {
+    return false
+  }
+})
+
+export default router

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>注册 · 竞遇</title>
+  <link rel="stylesheet" href="/lib/layui/css/layui.css" />
+  <style>
+    :root {
+      --c-primary: #1F6B58;
+      --c-primary-hover: #2A7D67;
+      --c-bg: #FAF8F3;
+      --c-surface: #FFFFFF;
+      --c-text: #22241F;
+      --c-text-sub: #6B6C66;
+      --c-border: #E5E0D6;
+      --c-warning: #C77A16;
+      --font-serif: "Songti SC", "STSong", "SimSun", "Noto Serif SC", serif;
+      --font-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { margin: 0; height: 100%; }
+
+    body {
+      background:
+        radial-gradient(900px 420px at 110% -10%, rgba(31, 107, 88, 0.10), transparent 60%),
+        var(--c-bg);
+      color: var(--c-text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 22px;
+    }
+
+    .wrap {
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      padding: 48px 24px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 460px;
+      padding: 40px;
+      background: var(--c-surface);
+      border: 1px solid var(--c-border);
+      border-radius: 14px;
+    }
+
+    .logo {
+      display: inline-block;
+    }
+
+    .logo img {
+      display: block;
+      height: 38px;
+      width: auto;
+    }
+
+    h1 {
+      margin: 18px 0 0;
+      font-family: var(--font-serif);
+      font-size: 28px;
+      line-height: 38px;
+      font-weight: 600;
+    }
+
+    .sub {
+      margin: 8px 0 28px;
+      color: var(--c-text-sub);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .field { margin-bottom: 16px; }
+
+    .field label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 13px;
+      color: var(--c-text-sub);
+    }
+
+    .layui-input {
+      height: 42px;
+      border-radius: 6px;
+      border-color: var(--c-border);
+      background: var(--c-surface);
+      transition: border-color 120ms ease, box-shadow 120ms ease;
+    }
+
+    .layui-input:focus {
+      border-color: var(--c-primary) !important;
+      box-shadow: 0 0 0 3px rgba(31, 107, 88, 0.14);
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 44px;
+      margin-top: 8px;
+      border: none;
+      border-radius: 6px;
+      background: var(--c-primary);
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      transition: background 120ms ease;
+    }
+
+    .btn-primary:hover { background: var(--c-primary-hover); }
+
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .switch {
+      margin: 20px 0 0;
+      color: var(--c-text-sub);
+      font-size: 13px;
+    }
+
+    .switch a { color: var(--c-primary); text-decoration: none; }
+    .switch a:hover { text-decoration: underline; }
+
+    @media (max-width: 520px) {
+      .row { grid-template-columns: 1fr; }
+      .card { padding: 28px 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="logo"><img src="/brand/logo.png" alt="竞遇" /></div>
+      <h1>创建账号</h1>
+      <p class="sub">注册后完善档案，即可获得更准确的组队推荐</p>
+
+      <form class="layui-form" id="registerForm" onsubmit="return false;">
+        <div class="field">
+          <label for="username">账号</label>
+          <input id="username" type="text" class="layui-input" placeholder="4-20 位字母、数字或下划线" autocomplete="username" />
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="password">密码</label>
+            <input id="password" type="password" class="layui-input" placeholder="6-20 位" autocomplete="new-password" />
+          </div>
+          <div class="field">
+            <label for="confirmPassword">确认密码</label>
+            <input id="confirmPassword" type="password" class="layui-input" placeholder="再次输入密码" autocomplete="new-password" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="realName">姓名</label>
+            <input id="realName" type="text" class="layui-input" placeholder="真实姓名" />
+          </div>
+          <div class="field">
+            <label for="phone">手机号</label>
+            <input id="phone" type="text" class="layui-input" placeholder="11 位手机号" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="major">专业</label>
+            <input id="major" type="text" class="layui-input" placeholder="如：软件工程" />
+          </div>
+          <div class="field">
+            <label for="grade">年级</label>
+            <input id="grade" type="text" class="layui-input" placeholder="如：2023 级" />
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary" id="registerBtn">注 册</button>
+      </form>
+
+      <p class="switch">已有账号？<a href="/login.html">返回登录</a></p>
+    </div>
+  </div>
+
+  <script src="/lib/jquery.min.js"></script>
+  <script src="/lib/layui/layui.js"></script>
+  <script>
+    layui.use(['layer'], function () {
+      var layer = layui.layer;
+      var $btn = $('#registerBtn');
+
+      function submit() {
+        var data = {
+          username: $.trim($('#username').val()),
+          password: $('#password').val(),
+          confirmPassword: $('#confirmPassword').val(),
+          realName: $.trim($('#realName').val()),
+          phone: $.trim($('#phone').val()),
+          major: $.trim($('#major').val()),
+          grade: $.trim($('#grade').val())
+        };
+
+        if (!/^[A-Za-z0-9_]{4,20}$/.test(data.username)) {
+          layer.msg('账号需为 4-20 位字母、数字或下划线');
+          return;
+        }
+        if (!data.password || data.password.length < 6 || data.password.length > 20) {
+          layer.msg('密码长度需为 6-20 位');
+          return;
+        }
+        if (data.password !== data.confirmPassword) {
+          layer.msg('两次输入的密码不一致');
+          return;
+        }
+        if (!data.realName) { layer.msg('请输入姓名'); return; }
+        if (!/^1[3-9]\d{9}$/.test(data.phone)) { layer.msg('手机号格式不正确'); return; }
+
+        $btn.prop('disabled', true).text('注册中…');
+        $.ajax({
+          url: '/api/auth/register',
+          type: 'POST',
+          contentType: 'application/json',
+          dataType: 'json',
+          data: JSON.stringify(data),
+          success: function (res) {
+            if (res.code === 0) {
+              layer.msg('注册成功，请登录', { time: 900 }, function () {
+                window.location.href = '/login.html';
+              });
+            } else {
+              layer.msg(res.message || '注册失败');
+            }
+          },
+          error: function () {
+            layer.msg('网络异常，请稍后重试');
+          },
+          complete: function () {
+            $btn.prop('disabled', false).text('注 册');
+          }
+        });
+      }
+
+      $btn.on('click', submit);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+:root {
+  /* 品牌 · 松绿 */
+  --c-primary-50:  #F0F7F4;
+  --c-primary-100: #E1EFE9;
+  --c-primary-200: #C4DFD5;
+  --c-primary-300: #9BC7B8;
+  --c-primary-400: #6DAF9C;
+  --c-primary-500: #43917B;
+  --c-primary-600: #1F6B58;
+  --c-primary-700: #1A5749;
+  --c-primary-800: #15463B;
+  --c-primary-900: #11382F;
+
+  /* 中性 · 暖调 */
+  --c-neutral-0:   #FFFFFF;
+  --c-neutral-25:  #FCFBF8;
+  --c-neutral-50:  #FAF8F3;
+  --c-neutral-100: #F3F0E9;
+  --c-neutral-200: #E5E0D6;
+  --c-neutral-300: #CFC9BC;
+  --c-neutral-400: #A3A49D;
+  --c-neutral-500: #8A8B84;
+  --c-neutral-600: #6B6C66;
+  --c-neutral-700: #4A4B45;
+  --c-neutral-800: #33352F;
+  --c-neutral-900: #22241F;
+
+  /* 语义 */
+  --c-success: #2F8F5B;  --c-success-soft: #E8F4ED;
+  --c-warning: #C77A16;  --c-warning-soft: #FBF1E1;
+  --c-danger:  #B8433A;  --c-danger-soft:  #F9E9E7;
+  --c-info:    #3A6F8F;  --c-info-soft:    #E9F1F5;
+
+  /* 语义别名（页面只用这一层） */
+  --color-bg-page:        var(--c-neutral-50);
+  --color-bg-surface:     var(--c-neutral-0);
+  --color-bg-muted:       var(--c-neutral-100);
+  --color-text:           var(--c-neutral-900);
+  --color-text-secondary: var(--c-neutral-600);
+  --color-text-disabled:  var(--c-neutral-400);
+  --color-border:         var(--c-neutral-200);
+  --color-border-strong:  var(--c-neutral-300);
+  --color-primary:        var(--c-primary-600);
+  --color-primary-hover:  var(--c-primary-500);
+  --color-primary-active: var(--c-primary-700);
+  --color-primary-soft:   var(--c-primary-100);
+
+  /* 字体 */
+  --font-serif: "Songti SC", "STSong", "SimSun", "Noto Serif SC", serif;
+  --font-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-latin: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+
+  /* 字号 */
+  --text-xs: 12px;   --leading-xs: 18px;
+  --text-sm: 13px;   --leading-sm: 20px;
+  --text-base: 14px; --leading-base: 22px;
+  --text-md: 16px;   --leading-md: 26px;
+  --text-lg: 20px;   --leading-lg: 30px;
+  --text-xl: 24px;   --leading-xl: 34px;
+  --text-2xl: 32px;  --leading-2xl: 44px;
+  --text-3xl: 40px;  --leading-3xl: 52px;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-strong: 600;
+
+  /* 间距 */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px;
+  --space-4: 16px; --space-5: 20px; --space-6: 24px;
+  --space-8: 32px; --space-10: 40px; --space-12: 48px; --space-16: 64px;
+
+  /* 圆角 */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-full: 999px;
+
+  /* 阴影 */
+  --shadow-xs: 0 1px 2px rgba(34, 36, 31, 0.06);
+  --shadow-sm: 0 2px 6px rgba(34, 36, 31, 0.06);
+  --shadow-md: 0 8px 24px rgba(34, 36, 31, 0.08);
+  --ring-focus: 0 0 0 3px rgba(31, 107, 88, 0.18);
+
+  /* 布局 */
+  --container-max: 1280px;
+  --content-max: 1200px;
+  --header-h: 64px;
+  --sidebar-w: 220px;
+  --grid-gutter: var(--space-6);
+
+  /* 动效 */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur-base: 180ms;
+  --dur-slow: 240ms;
+}
