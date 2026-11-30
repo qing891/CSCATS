@@ -43,6 +43,7 @@ CREATE TABLE `user` (
   `student_no`  VARCHAR(32)  DEFAULT NULL COMMENT '学号，仅档案展示，不参与登录',
   `major`       VARCHAR(64)  DEFAULT NULL COMMENT '专业',
   `grade`       VARCHAR(16)  DEFAULT NULL COMMENT '年级',
+  `bio`         VARCHAR(500) DEFAULT NULL COMMENT '个人能力与组队诉求描述',
   `role_tag_id` BIGINT       DEFAULT NULL COMMENT '档案角色定位，tag.id',
   `avatar`      VARCHAR(255) DEFAULT NULL COMMENT '头像路径',
   `role`        VARCHAR(16)  NOT NULL DEFAULT 'STUDENT' COMMENT '系统角色 ADMIN/STUDENT',
@@ -78,7 +79,7 @@ CREATE TABLE `user_tag` (
   `id`          BIGINT   NOT NULL AUTO_INCREMENT COMMENT '主键',
   `user_id`     BIGINT   NOT NULL COMMENT '用户ID',
   `tag_id`      BIGINT   NOT NULL COMMENT '标签ID',
-  `proficiency` TINYINT  DEFAULT NULL COMMENT '熟练度 1-3，仅技能使用',
+  `proficiency` TINYINT  DEFAULT NULL COMMENT '熟练度分值 20/40/70/95，仅技能使用',
   `created_at`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_user_tag` (`user_id`, `tag_id`),
@@ -355,21 +356,18 @@ INSERT INTO `tag` (`type`, `name`, `sort`) VALUES
 ('ROLE', '答辩手', 4),
 ('ROLE', '设计手', 5),
 ('ROLE', '数据分析', 6),
--- 技能
-('SKILL', 'Java', 1),
-('SKILL', 'Python', 2),
-('SKILL', 'C++', 3),
-('SKILL', '前端开发', 4),
-('SKILL', '后端开发', 5),
-('SKILL', 'UI 设计', 6),
-('SKILL', '数学建模', 7),
-('SKILL', '数据分析', 8),
-('SKILL', '论文写作', 9),
-('SKILL', 'PPT 制作', 10),
-('SKILL', '视频剪辑', 11),
-('SKILL', '项目管理', 12),
-('SKILL', '机器视觉', 13),
-('SKILL', '嵌入式', 14);
+-- 技能大类
+('SKILL', '编程开发', 1),
+('SKILL', '数理建模', 2),
+('SKILL', '工程硬件', 3),
+('SKILL', '文案撰写', 4),
+('SKILL', '演讲路演', 5),
+('SKILL', '数据分析', 6),
+('SKILL', 'UI视觉设计', 7),
+('SKILL', '视频多媒体', 8),
+('SKILL', '经管商业', 9),
+('SKILL', '外文语言', 10),
+('SKILL', '实验科研', 11);
 
 -- ============================================================
 -- 管理员账号：admin / 123456（BCrypt）

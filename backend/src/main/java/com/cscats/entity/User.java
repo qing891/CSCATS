@@ -38,6 +38,9 @@ public class User {
 
     private String grade;
 
+    /** 个人能力与组队诉求描述 */
+    private String bio;
+
     /** 档案角色定位 */
     private Long roleTagId;
 

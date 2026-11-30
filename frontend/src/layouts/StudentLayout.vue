@@ -2,9 +2,8 @@
   <div class="student-layout">
     <header class="student-header">
       <div class="student-header__inner">
-        <router-link to="/competitions" class="brand">
-          <span class="brand__mark">竞</span>
-          <span class="brand__name">竞遇</span>
+        <router-link to="/competitions" class="brand" aria-label="竞遇">
+          <img class="brand__logo" src="/brand/logo.png" alt="竞遇" />
         </router-link>
 
         <nav class="nav">
@@ -105,27 +104,19 @@ const handleCommand = async (command) => {
 .brand {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
   text-decoration: none;
-  color: var(--color-text);
+  border-radius: var(--radius-xs);
 }
 
-.brand__mark {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-sm);
-  background: var(--color-primary);
-  color: #fff;
-  font-family: var(--font-serif);
-  font-weight: var(--weight-strong);
+.brand__logo {
+  display: block;
+  height: 32px;
+  width: auto;
 }
 
-.brand__name {
-  font-family: var(--font-latin);
-  font-weight: var(--weight-strong);
-  letter-spacing: 0.08em;
+.brand:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
 }
 
 .nav {

@@ -2,13 +2,16 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { getMe } from '@/api/auth'
 import Placeholder from '@/views/Placeholder.vue'
 import AdminDashboard from '@/views/AdminDashboard.vue'
+import CompetitionSquare from '@/views/CompetitionSquare.vue'
+import CompetitionDetail from '@/views/CompetitionDetail.vue'
+import Profile from '@/views/Profile.vue'
 
 const routes = [
   { path: '/', redirect: '/competitions' },
 
   // 学生端
-  { path: '/competitions', component: Placeholder, meta: { layout: 'student', title: '竞赛广场' } },
-  { path: '/competitions/:id', component: Placeholder, meta: { layout: 'student', title: '竞赛详情' } },
+  { path: '/competitions', component: CompetitionSquare, meta: { layout: 'student', title: '竞赛广场' } },
+  { path: '/competitions/:id', component: CompetitionDetail, meta: { layout: 'student', title: '竞赛详情' } },
   { path: '/recruitments', component: Placeholder, meta: { layout: 'student', title: '组队广场' } },
   { path: '/recruitments/create', component: Placeholder, meta: { layout: 'student', title: '发布招募' } },
   { path: '/recruitments/:id', component: Placeholder, meta: { layout: 'student', title: '招募详情' } },
@@ -17,7 +20,7 @@ const routes = [
   { path: '/applications', component: Placeholder, meta: { layout: 'student', title: '我的申请' } },
   { path: '/favorites', component: Placeholder, meta: { layout: 'student', title: '我的收藏' } },
   { path: '/matches', component: Placeholder, meta: { layout: 'student', title: '智能匹配' } },
-  { path: '/profile', component: Placeholder, meta: { layout: 'student', title: '个人档案' } },
+  { path: '/profile', component: Profile, meta: { layout: 'student', title: '个人档案' } },
   { path: '/notifications', component: Placeholder, meta: { layout: 'student', title: '消息中心' } },
   { path: '/announcements', component: Placeholder, meta: { layout: 'student', title: '公告' } },
   { path: '/announcements/:id', component: Placeholder, meta: { layout: 'student', title: '公告详情' } },
