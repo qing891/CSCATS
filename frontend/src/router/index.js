@@ -2,6 +2,13 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { getMe } from '@/api/auth'
 import Placeholder from '@/views/Placeholder.vue'
 import AdminDashboard from '@/views/AdminDashboard.vue'
+import AdminCompetitions from '@/views/AdminCompetitions.vue'
+import RecruitmentCreate from '@/views/RecruitmentCreate.vue'
+import RecruitmentSquare from '@/views/RecruitmentSquare.vue'
+import RecruitmentDetail from '@/views/RecruitmentDetail.vue'
+import Applications from '@/views/Applications.vue'
+import MyTeams from '@/views/MyTeams.vue'
+import AdminTags from '@/views/AdminTags.vue'
 import CompetitionSquare from '@/views/CompetitionSquare.vue'
 import CompetitionDetail from '@/views/CompetitionDetail.vue'
 import Profile from '@/views/Profile.vue'
@@ -12,12 +19,12 @@ const routes = [
   // 学生端
   { path: '/competitions', component: CompetitionSquare, meta: { layout: 'student', title: '竞赛广场' } },
   { path: '/competitions/:id', component: CompetitionDetail, meta: { layout: 'student', title: '竞赛详情' } },
-  { path: '/recruitments', component: Placeholder, meta: { layout: 'student', title: '组队广场' } },
-  { path: '/recruitments/create', component: Placeholder, meta: { layout: 'student', title: '发布招募' } },
-  { path: '/recruitments/:id', component: Placeholder, meta: { layout: 'student', title: '招募详情' } },
-  { path: '/teams', component: Placeholder, meta: { layout: 'student', title: '我的队伍' } },
-  { path: '/teams/:id', component: Placeholder, meta: { layout: 'student', title: '队伍详情' } },
-  { path: '/applications', component: Placeholder, meta: { layout: 'student', title: '我的申请' } },
+  { path: '/recruitments', component: RecruitmentSquare, meta: { layout: 'student', title: '组队广场' } },
+  { path: '/recruitments/create', component: RecruitmentCreate, meta: { layout: 'student', title: '发布招募' } },
+  { path: '/recruitments/:id', component: RecruitmentDetail, meta: { layout: 'student', title: '招募详情' } },
+  { path: '/teams', component: MyTeams, meta: { layout: 'student', title: '我的队伍' } },
+  { path: '/teams/:id', component: RecruitmentDetail, meta: { layout: 'student', title: '队伍详情' } },
+  { path: '/applications', component: Applications, meta: { layout: 'student', title: '我的申请' } },
   { path: '/favorites', component: Placeholder, meta: { layout: 'student', title: '我的收藏' } },
   { path: '/matches', component: Placeholder, meta: { layout: 'student', title: '智能匹配' } },
   { path: '/profile', component: Profile, meta: { layout: 'student', title: '个人档案' } },
@@ -28,8 +35,8 @@ const routes = [
   // 管理端
   { path: '/admin', redirect: '/admin/dashboard' },
   { path: '/admin/dashboard', component: AdminDashboard, meta: { layout: 'admin', role: 'ADMIN', title: '仪表盘' } },
-  { path: '/admin/competitions', component: Placeholder, meta: { layout: 'admin', role: 'ADMIN', title: '竞赛管理' } },
-  { path: '/admin/tags', component: Placeholder, meta: { layout: 'admin', role: 'ADMIN', title: '标签字典' } },
+  { path: '/admin/competitions', component: AdminCompetitions, meta: { layout: 'admin', role: 'ADMIN', title: '竞赛管理' } },
+  { path: '/admin/tags', component: AdminTags, meta: { layout: 'admin', role: 'ADMIN', title: '标签管理' } },
   { path: '/admin/teams', component: Placeholder, meta: { layout: 'admin', role: 'ADMIN', title: '招募监控' } },
   { path: '/admin/teams/:id', component: Placeholder, meta: { layout: 'admin', role: 'ADMIN', title: '队伍详情' } },
   { path: '/admin/users', component: Placeholder, meta: { layout: 'admin', role: 'ADMIN', title: '用户管理' } },
