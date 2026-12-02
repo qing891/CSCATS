@@ -60,6 +60,9 @@ public class AuthServiceImpl implements AuthService {
             // 账号不存在与密码错误使用同一提示，避免暴露账号是否存在
             throw new BusinessException(ResultCode.PARAM_ERROR.getCode(), "账号或密码错误");
         }
+        if (user.getStatus() != null && user.getStatus() == 0) {
+            throw new BusinessException(ResultCode.FORBIDDEN.getCode(), "账号已被禁用，请联系管理员");
+        }
         LoginUserVO vo = new LoginUserVO();
         vo.setId(user.getId());
         vo.setUsername(user.getUsername());

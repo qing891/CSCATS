@@ -49,6 +49,9 @@ public class User {
     /** ADMIN / STUDENT */
     private String role;
 
+    /** 1正常 0禁用 */
+    private Integer status;
+
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;

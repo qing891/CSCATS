@@ -37,6 +37,17 @@
             <span><Heart :size="14" /><span class="num">{{ detail.favoriteCount }}</span> 收藏</span>
             <span><Users :size="14" /><span class="num">{{ detail.teamCount }}</span> 支队伍</span>
           </div>
+
+          <button
+            type="button"
+            class="fav-btn"
+            :class="{ 'is-on': detail.favorited }"
+            :disabled="favBusy"
+            @click="toggleFavorite"
+          >
+            <Heart :size="15" :fill="detail.favorited ? 'currentColor' : 'none'" />
+            <span>{{ detail.favorited ? '已收藏' : '收藏竞赛' }}</span>
+          </button>
         </aside>
       </section>
 
@@ -64,7 +75,7 @@
             </div>
             <div class="empty-inline">
               <Users :size="28" />
-              <p>暂无招募队伍。组队与招募功能将在下一批次开放。</p>
+              <p>该竞赛暂无招募队伍，去组队广场看看其他正在招募的队伍。</p>
             </div>
           </section>
         </div>
@@ -98,7 +109,7 @@
 
           <section class="panel">
             <h2>报名提醒</h2>
-            <p class="hint">收藏竞赛后，平台会在报名截止前 3 天与前 1 天发送站内提醒。收藏功能将在后续批次开放。</p>
+            <p class="hint">收藏的竞赛会出现在「我的收藏」，方便随时回看报名时间与状态。</p>
           </section>
         </aside>
       </div>
@@ -116,6 +127,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
 import {
   ArrowLeft,
   ExternalLink,
@@ -126,12 +138,36 @@ import {
   Users
 } from 'lucide-vue-next'
 import { getCompetition } from '@/api/competitions'
+import { addFavorite, removeFavorite } from '@/api/favorites'
 
 const route = useRoute()
 const router = useRouter()
 
 const loading = ref(true)
 const detail = ref(null)
+const favBusy = ref(false)
+
+const toggleFavorite = async () => {
+  if (!detail.value || favBusy.value) {
+    return
+  }
+  favBusy.value = true
+  try {
+    if (detail.value.favorited) {
+      await removeFavorite(detail.value.id)
+      detail.value.favorited = false
+      detail.value.favoriteCount = Math.max(0, (detail.value.favoriteCount || 0) - 1)
+      ElMessage.success('已取消收藏')
+    } else {
+      await addFavorite(detail.value.id)
+      detail.value.favorited = true
+      detail.value.favoriteCount = (detail.value.favoriteCount || 0) + 1
+      ElMessage.success('已收藏，可在「我的收藏」查看')
+    }
+  } finally {
+    favBusy.value = false
+  }
+}
 
 const formatDateTime = (value) => (value ? value.slice(0, 16) : '待公布')
 
@@ -361,6 +397,44 @@ onMounted(async () => {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+}
+
+.fav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  margin-top: var(--space-4);
+  padding: 7px var(--space-4);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-primary);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.fav-btn:hover {
+  background: var(--color-primary-soft);
+}
+
+.fav-btn.is-on {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.fav-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.fav-btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .layout {

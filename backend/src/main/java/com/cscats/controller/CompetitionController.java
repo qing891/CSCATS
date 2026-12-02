@@ -1,5 +1,6 @@
 package com.cscats.controller;
 
+import com.cscats.common.LoginUserContext;
 import com.cscats.common.PageResult;
 import com.cscats.common.Result;
 import com.cscats.dto.CompetitionQuery;
@@ -10,6 +11,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import javax.servlet.http.HttpSession;
 
 /**
  * 竞赛接口
@@ -36,7 +39,7 @@ public class CompetitionController {
      * 竞赛详情
      */
     @GetMapping("/{id}")
-    public Result<CompetitionDetailVO> detail(@PathVariable Long id) {
-        return Result.success(competitionService.detail(id));
+    public Result<CompetitionDetailVO> detail(@PathVariable Long id, HttpSession session) {
+        return Result.success(competitionService.detail(id, LoginUserContext.userId(session)));
     }
 }

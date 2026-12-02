@@ -11,11 +11,13 @@
           <router-link to="/recruitments">组队广场</router-link>
           <router-link to="/teams">我的队伍</router-link>
           <router-link to="/matches">智能匹配</router-link>
+          <router-link to="/announcements">公告</router-link>
         </nav>
 
         <div class="actions">
           <router-link to="/notifications" class="icon-button" title="消息中心">
             <Bell :size="18" />
+            <span v-if="unreadCount > 0" class="notif-badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
           </router-link>
           <el-dropdown trigger="click" @command="handleCommand">
             <span class="user">
@@ -43,22 +45,36 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { Bell, ChevronDown } from 'lucide-vue-next'
 import { getMe, logout } from '@/api/auth'
+import { getUnreadCount } from '@/api/notifications'
 
+const route = useRoute()
 const router = useRouter()
 const user = ref({})
+const unreadCount = ref(0)
 
 const avatarText = computed(() => {
   const name = user.value.realName || user.value.username || '同学'
   return name.slice(0, 1)
 })
 
+const loadUnread = async () => {
+  try {
+    unreadCount.value = (await getUnreadCount()) || 0
+  } catch (e) {
+    unreadCount.value = 0
+  }
+}
+
 onMounted(async () => {
   user.value = (await getMe()) || {}
+  await loadUnread()
 })
+
+watch(() => route.path, loadUnread)
 
 const handleCommand = async (command) => {
   if (command === 'logout') {
@@ -151,12 +167,30 @@ const handleCommand = async (command) => {
 }
 
 .icon-button {
+  position: relative;
   display: grid;
   place-items: center;
   width: 32px;
   height: 32px;
   border-radius: var(--radius-sm);
   color: var(--color-text-secondary);
+}
+
+.notif-badge {
+  position: absolute;
+  top: -3px;
+  right: -5px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border: 2px solid var(--color-bg-surface);
+  border-radius: var(--radius-full);
+  background: var(--c-danger);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 12px;
+  text-align: center;
 }
 
 .icon-button:hover {

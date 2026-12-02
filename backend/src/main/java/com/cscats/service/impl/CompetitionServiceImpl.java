@@ -136,7 +136,7 @@ public class CompetitionServiceImpl implements CompetitionService {
     }
 
     @Override
-    public CompetitionDetailVO detail(Long id) {
+    public CompetitionDetailVO detail(Long id, Long userId) {
         Competition competition = competitionMapper.selectById(id);
         if (competition == null || competition.getStatus() == null || competition.getStatus() != 1) {
             throw new BusinessException(ResultCode.NOT_FOUND.getCode(), "竞赛不存在或已下架");
@@ -173,6 +173,9 @@ public class CompetitionServiceImpl implements CompetitionService {
         vo.setMajorNames(tagNames(tags, TagType.SUIT_MAJOR.name()));
         vo.setTags(toTagVOs(tags));
         vo.setFavoriteCount(countFavorites(id));
+        vo.setFavorited(userId != null && favoriteMapper.selectCount(new LambdaQueryWrapper<Favorite>()
+                .eq(Favorite::getUserId, userId)
+                .eq(Favorite::getCompetitionId, id)) > 0);
         vo.setTeamCount(countTeams(id));
         return vo;
     }

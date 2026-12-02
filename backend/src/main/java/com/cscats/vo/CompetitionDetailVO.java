@@ -51,5 +51,8 @@ public class CompetitionDetailVO {
 
     private long favoriteCount;
 
+    /** 当前登录用户是否已收藏 */
+    private Boolean favorited;
+
     private long teamCount;
 }

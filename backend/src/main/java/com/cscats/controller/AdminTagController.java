@@ -39,23 +39,27 @@ public class AdminTagController {
     }
 
     @PostMapping
+    @com.cscats.aspect.OpLog(module = "标签", action = "新增")
     public Result<Long> create(@Validated @RequestBody TagSaveRequest request) {
         return Result.success(tagService.create(request));
     }
 
     @PutMapping("/{id}")
+    @com.cscats.aspect.OpLog(module = "标签", action = "修改")
     public Result<Void> update(@PathVariable Long id, @Validated @RequestBody TagSaveRequest request) {
         tagService.update(id, request);
         return Result.success();
     }
 
     @PutMapping("/{id}/status")
+    @com.cscats.aspect.OpLog(module = "标签", action = "启停")
     public Result<Void> updateStatus(@PathVariable Long id, @RequestParam Integer status) {
         tagService.updateStatus(id, status);
         return Result.success();
     }
 
     @DeleteMapping("/{id}")
+    @com.cscats.aspect.OpLog(module = "标签", action = "删除")
     public Result<Void> delete(@PathVariable Long id) {
         tagService.delete(id);
         return Result.success();

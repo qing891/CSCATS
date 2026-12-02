@@ -16,7 +16,7 @@ public interface CompetitionService {
     PageResult<CompetitionListItemVO> page(CompetitionQuery query);
 
     /**
-     * 竞赛详情，已下架或不存在时返回 404
+     * 竞赛详情，已下架或不存在时返回 404；userId 用于标记是否已收藏
      */
-    CompetitionDetailVO detail(Long id);
+    CompetitionDetailVO detail(Long id, Long userId);
 }

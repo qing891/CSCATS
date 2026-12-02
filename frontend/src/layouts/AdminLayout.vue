@@ -115,7 +115,7 @@ const navItems = [
   { to: '/admin/dashboard', label: '仪表盘', icon: LayoutDashboard },
   { to: '/admin/competitions', label: '竞赛管理', icon: Trophy },
   { to: '/admin/tags', label: '标签字典', icon: Tags },
-  { to: '/admin/teams', label: '招募监控', icon: Users },
+  { to: '/admin/teams', label: '队伍管理', icon: Users },
   { to: '/admin/users', label: '用户管理', icon: User },
   { to: '/admin/announcements', label: '公告管理', icon: Megaphone },
   { to: '/admin/logs', label: '操作日志', icon: ScrollText }

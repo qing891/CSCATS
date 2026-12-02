@@ -45,17 +45,20 @@ public class AdminCompetitionController {
     }
 
     @PostMapping
+    @com.cscats.aspect.OpLog(module = "竞赛", action = "新增")
     public Result<Long> create(@Validated @RequestBody CompetitionSaveRequest request, HttpSession session) {
         return Result.success(adminCompetitionService.create(request, LoginUserContext.userId(session)));
     }
 
     @PutMapping("/{id}")
+    @com.cscats.aspect.OpLog(module = "竞赛", action = "修改")
     public Result<Void> update(@PathVariable Long id, @Validated @RequestBody CompetitionSaveRequest request) {
         adminCompetitionService.update(id, request);
         return Result.success(null);
     }
 
     @PutMapping("/{id}/status")
+    @com.cscats.aspect.OpLog(module = "竞赛", action = "上下架")
     public Result<Void> updateStatus(@PathVariable Long id, @RequestParam Integer status) {
         adminCompetitionService.updateStatus(id, status);
         return Result.success(null);

@@ -16,6 +16,7 @@ import com.cscats.mapper.TeamMapper;
 import com.cscats.mapper.TeamMemberMapper;
 import com.cscats.mapper.TeamRequestMapper;
 import com.cscats.mapper.UserMapper;
+import com.cscats.service.NotificationService;
 import com.cscats.service.TeamRequestService;
 import com.cscats.vo.TeamRequestVO;
 import org.springframework.stereotype.Service;
@@ -46,17 +47,20 @@ public class TeamRequestServiceImpl implements TeamRequestService {
     private final TeamMemberMapper teamMemberMapper;
     private final CompetitionMapper competitionMapper;
     private final UserMapper userMapper;
+    private final NotificationService notificationService;
 
     public TeamRequestServiceImpl(TeamRequestMapper teamRequestMapper,
                                   TeamMapper teamMapper,
                                   TeamMemberMapper teamMemberMapper,
                                   CompetitionMapper competitionMapper,
-                                  UserMapper userMapper) {
+                                  UserMapper userMapper,
+                                  NotificationService notificationService) {
         this.teamRequestMapper = teamRequestMapper;
         this.teamMapper = teamMapper;
         this.teamMemberMapper = teamMemberMapper;
         this.competitionMapper = competitionMapper;
         this.userMapper = userMapper;
+        this.notificationService = notificationService;
     }
 
     @Override
@@ -88,6 +92,12 @@ public class TeamRequestServiceImpl implements TeamRequestService {
         entity.setReason(trimToNull(request.getReason()));
         entity.setStatus(0);
         teamRequestMapper.insert(entity);
+
+        User applicant = userMapper.selectById(userId);
+        String applicantName = applicant == null ? "一位同学" : displayName(applicant);
+        notificationService.push(team.getLeaderId(), "APPLY", "收到新的入队申请",
+                applicantName + " 申请加入「" + team.getName() + "」，请及时处理。",
+                "/applications", entity.getId());
         return entity.getId();
     }
 
@@ -152,11 +162,21 @@ public class TeamRequestServiceImpl implements TeamRequestService {
             teamMapper.update(null, update);
 
             markStatus(entity.getId(), 1, trimToNull(request.getRemark()), now);
+            Competition competition = competitionMapper.selectById(team.getCompetitionId());
+            String competitionName = competition == null ? "" : "（" + competition.getName() + "）";
+            notificationService.push(entity.getFromUserId(), "AUDIT", "入队申请已通过",
+                    "你已成功加入「" + team.getName() + "」" + competitionName + "，快去和队友一起备赛吧。",
+                    "/teams", entity.getId());
             if (full) {
                 invalidatePending(team.getId(), now);
             }
         } else {
             markStatus(entity.getId(), 2, trimToNull(request.getRemark()), now);
+            String remark = trimToNull(request.getRemark());
+            notificationService.push(entity.getFromUserId(), "AUDIT", "入队申请未通过",
+                    "你申请加入「" + team.getName() + "」未通过。"
+                            + (remark == null ? "" : "队长备注：" + remark),
+                    "/applications", entity.getId());
         }
     }
 
@@ -173,11 +193,16 @@ public class TeamRequestServiceImpl implements TeamRequestService {
     }
 
     private void invalidatePending(Long teamId, LocalDateTime now) {
+        Team team = teamMapper.selectById(teamId);
+        String teamName = team == null ? "该队伍" : "「" + team.getName() + "」";
         for (TeamRequest pending : teamRequestMapper.selectList(new LambdaQueryWrapper<TeamRequest>()
                 .eq(TeamRequest::getTeamId, teamId)
                 .eq(TeamRequest::getType, TYPE_APPLY)
                 .eq(TeamRequest::getStatus, 0))) {
             markStatus(pending.getId(), 4, "队伍已满员", now);
+            notificationService.push(pending.getFromUserId(), "AUDIT", "入队申请已失效",
+                    teamName + "已满员，你的申请已自动失效，可以看看其他正在招募的队伍。",
+                    "/recruitments", pending.getId());
         }
     }
 
