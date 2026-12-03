@@ -8,6 +8,8 @@ import com.cscats.common.PageResult;
 import com.cscats.common.ResultCode;
 import com.cscats.dto.CompetitionQuery;
 import com.cscats.entity.Competition;
+import com.cscats.entity.CompetitionFormat;
+import com.cscats.entity.CompetitionRole;
 import com.cscats.entity.CompetitionTag;
 import com.cscats.entity.Favorite;
 import com.cscats.entity.Tag;
@@ -15,6 +17,8 @@ import com.cscats.entity.Team;
 import com.cscats.enums.SignupStatus;
 import com.cscats.enums.TagType;
 import com.cscats.mapper.CompetitionMapper;
+import com.cscats.mapper.CompetitionFormatMapper;
+import com.cscats.mapper.CompetitionRoleMapper;
 import com.cscats.mapper.CompetitionTagMapper;
 import com.cscats.mapper.FavoriteMapper;
 import com.cscats.mapper.TagMapper;
@@ -47,17 +51,23 @@ public class CompetitionServiceImpl implements CompetitionService {
             TagType.CATEGORY.name(), TagType.LEVEL.name(), TagType.SUIT_MAJOR.name());
 
     private final CompetitionMapper competitionMapper;
+    private final CompetitionFormatMapper competitionFormatMapper;
+    private final CompetitionRoleMapper competitionRoleMapper;
     private final CompetitionTagMapper competitionTagMapper;
     private final TagMapper tagMapper;
     private final FavoriteMapper favoriteMapper;
     private final TeamMapper teamMapper;
 
     public CompetitionServiceImpl(CompetitionMapper competitionMapper,
+                                  CompetitionFormatMapper competitionFormatMapper,
+                                  CompetitionRoleMapper competitionRoleMapper,
                                   CompetitionTagMapper competitionTagMapper,
                                   TagMapper tagMapper,
                                   FavoriteMapper favoriteMapper,
                                   TeamMapper teamMapper) {
         this.competitionMapper = competitionMapper;
+        this.competitionFormatMapper = competitionFormatMapper;
+        this.competitionRoleMapper = competitionRoleMapper;
         this.competitionTagMapper = competitionTagMapper;
         this.tagMapper = tagMapper;
         this.favoriteMapper = favoriteMapper;
@@ -114,7 +124,8 @@ public class CompetitionServiceImpl implements CompetitionService {
             vo.setSignupStart(competition.getSignupStart());
             vo.setSignupEnd(competition.getSignupEnd());
             SignupStatus signupStatus = SignupStatus.of(
-                    competition.getSignupStart(), competition.getSignupEnd(), now);
+                    competition.getSignupStart(), competition.getSignupEnd(),
+                    competition.getContestEnd(), now);
             vo.setSignupStatus(signupStatus.name());
             vo.setSignupStatusLabel(signupStatus.getLabel());
             vo.setOfficialVerified(competition.getOfficialVerified());
@@ -150,7 +161,8 @@ public class CompetitionServiceImpl implements CompetitionService {
                 .thenComparing(Tag::getId));
 
         SignupStatus signupStatus = SignupStatus.of(
-                competition.getSignupStart(), competition.getSignupEnd(), LocalDateTime.now());
+                competition.getSignupStart(), competition.getSignupEnd(),
+                competition.getContestEnd(), LocalDateTime.now());
 
         CompetitionDetailVO vo = new CompetitionDetailVO();
         vo.setId(competition.getId());
@@ -177,7 +189,64 @@ public class CompetitionServiceImpl implements CompetitionService {
                 .eq(Favorite::getUserId, userId)
                 .eq(Favorite::getCompetitionId, id)) > 0);
         vo.setTeamCount(countTeams(id));
+
+        CompetitionFormat format = competitionFormatMapper.selectOne(
+                new LambdaQueryWrapper<CompetitionFormat>()
+                        .eq(CompetitionFormat::getCompetitionId, id));
+        String mode = format == null || !StringUtils.hasText(format.getMode())
+                ? "TEAM" : format.getMode();
+        vo.setParticipationMode(mode);
+        vo.setParticipationLabel(participationLabel(mode));
+        vo.setTeamMin(format == null ? null : format.getMinSize());
+        vo.setTeamMax(format == null ? null : format.getMaxSize());
+        vo.setRoles(loadRoles(id, mode));
         return vo;
+    }
+
+    private String participationLabel(String mode) {
+        if ("SOLO".equals(mode)) {
+            return "个人赛";
+        }
+        if ("MIXED".equals(mode)) {
+            return "个人或团队";
+        }
+        return "团队赛";
+    }
+
+    private List<TagVO> loadRoles(Long competitionId, String mode) {
+        if ("SOLO".equals(mode)) {
+            return new ArrayList<>();
+        }
+        List<CompetitionRole> relations = competitionRoleMapper.selectList(
+                new LambdaQueryWrapper<CompetitionRole>()
+                        .eq(CompetitionRole::getCompetitionId, competitionId)
+                        .orderByAsc(CompetitionRole::getSort)
+                        .orderByAsc(CompetitionRole::getRoleTagId));
+        if (relations.isEmpty()) {
+            return new ArrayList<>();
+        }
+        List<Long> roleTagIds = new ArrayList<>();
+        for (CompetitionRole relation : relations) {
+            roleTagIds.add(relation.getRoleTagId());
+        }
+        Map<Long, Tag> roleTags = new HashMap<>();
+        for (Tag tag : tagMapper.selectBatchIds(roleTagIds)) {
+            roleTags.put(tag.getId(), tag);
+        }
+        List<TagVO> result = new ArrayList<>();
+        for (CompetitionRole relation : relations) {
+            Tag tag = roleTags.get(relation.getRoleTagId());
+            if (tag == null) {
+                continue;
+            }
+            TagVO tagVO = new TagVO();
+            tagVO.setId(tag.getId());
+            tagVO.setType(tag.getType());
+            tagVO.setName(tag.getName());
+            tagVO.setSort(tag.getSort());
+            result.add(tagVO);
+        }
+        return result;
     }
 
     private void applySignupStatus(QueryWrapper<Competition> wrapper, String signupStatus) {
@@ -191,7 +260,7 @@ public class CompetitionServiceImpl implements CompetitionService {
         LocalDateTime now = LocalDateTime.now();
         switch (status) {
             case PENDING:
-                wrapper.isNull("signup_end");
+                wrapper.and(w -> w.isNull("signup_end").or().le("contest_end", now));
                 break;
             case NOT_STARTED:
                 wrapper.gt("signup_start", now);
@@ -207,7 +276,8 @@ public class CompetitionServiceImpl implements CompetitionService {
                 break;
             case CLOSED:
                 wrapper.isNotNull("signup_end")
-                        .le("signup_end", now);
+                        .le("signup_end", now)
+                        .and(w -> w.isNull("contest_end").or().gt("contest_end", now));
                 break;
             default:
                 break;

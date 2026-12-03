@@ -1,7 +1,7 @@
 package com.cscats.service;
 
 import com.cscats.vo.MatchCaptainTeamVO;
-import com.cscats.vo.MatchCompetitionVO;
+import com.cscats.vo.MatchOverviewVO;
 import com.cscats.vo.MatchTeamVO;
 
 import java.util.List;
@@ -19,7 +19,7 @@ public interface MatchService {
     /**
      * 队员视角：按我勾选的意向学科推荐竞赛，并在每个竞赛下列出推荐队伍
      */
-    List<MatchCompetitionVO> matchCompetitions(Long userId);
+    MatchOverviewVO matchCompetitions(Long userId);
 
     /**
      * 队长视角：根据我带队的队伍招新角色，推荐合适的队员

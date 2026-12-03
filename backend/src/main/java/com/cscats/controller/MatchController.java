@@ -4,7 +4,7 @@ import com.cscats.common.LoginUserContext;
 import com.cscats.common.Result;
 import com.cscats.service.MatchService;
 import com.cscats.vo.MatchCaptainTeamVO;
-import com.cscats.vo.MatchCompetitionVO;
+import com.cscats.vo.MatchOverviewVO;
 import com.cscats.vo.MatchTeamVO;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -35,7 +35,7 @@ public class MatchController {
      * 队员视角：按意向学科推荐竞赛，并在竞赛下列出推荐队伍
      */
     @GetMapping("/competitions")
-    public Result<List<MatchCompetitionVO>> competitions(HttpSession session) {
+    public Result<MatchOverviewVO> competitions(HttpSession session) {
         return Result.success(matchService.matchCompetitions(LoginUserContext.userId(session)));
     }
 

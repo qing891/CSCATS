@@ -1,26 +1,28 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { getMe } from '@/api/auth'
 import Placeholder from '@/views/Placeholder.vue'
-import AdminDashboard from '@/views/AdminDashboard.vue'
-import AdminCompetitions from '@/views/AdminCompetitions.vue'
-import RecruitmentCreate from '@/views/RecruitmentCreate.vue'
-import RecruitmentSquare from '@/views/RecruitmentSquare.vue'
-import RecruitmentDetail from '@/views/RecruitmentDetail.vue'
-import Applications from '@/views/Applications.vue'
-import MyTeams from '@/views/MyTeams.vue'
-import AdminTags from '@/views/AdminTags.vue'
-import CompetitionSquare from '@/views/CompetitionSquare.vue'
-import CompetitionDetail from '@/views/CompetitionDetail.vue'
-import Profile from '@/views/Profile.vue'
-import Notifications from '@/views/Notifications.vue'
-import Favorites from '@/views/Favorites.vue'
-import Matches from '@/views/Matches.vue'
-import AdminTeams from '@/views/AdminTeams.vue'
-import AdminUsers from '@/views/AdminUsers.vue'
-import AdminLogs from '@/views/AdminLogs.vue'
-import AdminAnnouncements from '@/views/AdminAnnouncements.vue'
-import Announcements from '@/views/Announcements.vue'
-import AnnouncementDetail from '@/views/AnnouncementDetail.vue'
+
+// 路由级懒加载：各页面独立分包，ECharts 等重依赖随页面按需加载
+const AdminDashboard = () => import('@/views/AdminDashboard.vue')
+const AdminCompetitions = () => import('@/views/AdminCompetitions.vue')
+const RecruitmentCreate = () => import('@/views/RecruitmentCreate.vue')
+const RecruitmentSquare = () => import('@/views/RecruitmentSquare.vue')
+const RecruitmentDetail = () => import('@/views/RecruitmentDetail.vue')
+const Applications = () => import('@/views/Applications.vue')
+const MyTeams = () => import('@/views/MyTeams.vue')
+const AdminTags = () => import('@/views/AdminTags.vue')
+const CompetitionSquare = () => import('@/views/CompetitionSquare.vue')
+const CompetitionDetail = () => import('@/views/CompetitionDetail.vue')
+const Profile = () => import('@/views/Profile.vue')
+const Notifications = () => import('@/views/Notifications.vue')
+const Favorites = () => import('@/views/Favorites.vue')
+const Matches = () => import('@/views/Matches.vue')
+const AdminTeams = () => import('@/views/AdminTeams.vue')
+const AdminUsers = () => import('@/views/AdminUsers.vue')
+const AdminLogs = () => import('@/views/AdminLogs.vue')
+const AdminAnnouncements = () => import('@/views/AdminAnnouncements.vue')
+const Announcements = () => import('@/views/Announcements.vue')
+const AnnouncementDetail = () => import('@/views/AnnouncementDetail.vue')
 
 const routes = [
   { path: '/', redirect: '/competitions' },
@@ -47,9 +49,7 @@ const routes = [
   { path: '/admin/competitions', component: AdminCompetitions, meta: { layout: 'admin', role: 'ADMIN', title: '竞赛管理' } },
   { path: '/admin/tags', component: AdminTags, meta: { layout: 'admin', role: 'ADMIN', title: '标签管理' } },
   { path: '/admin/teams', component: AdminTeams, meta: { layout: 'admin', role: 'ADMIN', title: '队伍管理' } },
-  { path: '/admin/teams/:id', component: Placeholder, meta: { layout: 'admin', role: 'ADMIN', title: '队伍详情' } },
   { path: '/admin/users', component: AdminUsers, meta: { layout: 'admin', role: 'ADMIN', title: '用户管理' } },
-  { path: '/admin/users/:id', component: Placeholder, meta: { layout: 'admin', role: 'ADMIN', title: '用户详情' } },
   { path: '/admin/announcements', component: AdminAnnouncements, meta: { layout: 'admin', role: 'ADMIN', title: '公告管理' } },
   { path: '/admin/logs', component: AdminLogs, meta: { layout: 'admin', role: 'ADMIN', title: '操作日志' } },
 

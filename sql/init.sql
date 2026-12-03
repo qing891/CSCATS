@@ -24,6 +24,8 @@ DROP TABLE IF EXISTS `team_member`;
 DROP TABLE IF EXISTS `team_role_need`;
 DROP TABLE IF EXISTS `team`;
 DROP TABLE IF EXISTS `favorite`;
+DROP TABLE IF EXISTS `competition_role`;
+DROP TABLE IF EXISTS `competition_format`;
 DROP TABLE IF EXISTS `competition_tag`;
 DROP TABLE IF EXISTS `competition`;
 DROP TABLE IF EXISTS `user_tag`;
@@ -126,6 +128,32 @@ CREATE TABLE `competition_tag` (
   UNIQUE KEY `uk_competition_tag` (`competition_id`, `tag_id`),
   KEY `idx_tag` (`tag_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='竞赛标签';
+
+-- ------------------------------------------------------------
+-- 5.1 竞赛参赛形式
+-- ------------------------------------------------------------
+CREATE TABLE `competition_format` (
+  `id`             BIGINT      NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `competition_id` BIGINT      NOT NULL COMMENT '竞赛ID',
+  `mode`           VARCHAR(16) NOT NULL DEFAULT 'TEAM' COMMENT 'SOLO个人/TEAM团队/MIXED均可',
+  `min_size`       INT         DEFAULT NULL COMMENT '团队最少人数（含队长）',
+  `max_size`       INT         DEFAULT NULL COMMENT '团队最多人数（含队长）',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_competition` (`competition_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='竞赛参赛形式';
+
+-- ------------------------------------------------------------
+-- 5.2 竞赛可选队内角色
+-- ------------------------------------------------------------
+CREATE TABLE `competition_role` (
+  `id`             BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `competition_id` BIGINT NOT NULL COMMENT '竞赛ID',
+  `role_tag_id`    BIGINT NOT NULL COMMENT '角色标签ID，tag.type=ROLE',
+  `sort`           INT    NOT NULL DEFAULT 0 COMMENT '展示顺序',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_comp_role` (`competition_id`, `role_tag_id`),
+  KEY `idx_role` (`role_tag_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='竞赛可选队内角色';
 
 -- ------------------------------------------------------------
 -- 6. 收藏

@@ -83,7 +83,10 @@
         </div>
       </div>
 
-      <button type="button" class="add-need" @click="addNeed">
+      <div v-if="!roleTags.length" class="role-hint">
+        该竞赛暂未配置推荐角色，可不填需求角色直接发布。
+      </div>
+      <button v-if="roleTags.length" type="button" class="add-need" @click="addNeed">
         <Plus :size="15" />
         添加需求角色
       </button>
@@ -101,8 +104,7 @@ import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Plus } from 'lucide-vue-next'
-import { listCompetitions } from '@/api/competitions'
-import { getTags } from '@/api/tags'
+import { listCompetitions, getCompetition } from '@/api/competitions'
 import { createTeam } from '@/api/teams'
 
 const router = useRouter()
@@ -124,10 +126,27 @@ const form = reactive(blankForm())
 
 const isPastDate = (date) => date.getTime() < Date.now() - 24 * 60 * 60 * 1000
 
-const onCompetitionChange = (competitionId) => {
-  const competition = competitions.value.find((item) => item.id === competitionId)
-  if (competition && competition.signupEnd) {
-    form.recruitDeadline = competition.signupEnd
+const onCompetitionChange = async (competitionId) => {
+  form.roleNeeds = []
+  roleTags.value = []
+  if (!competitionId) {
+    return
+  }
+  const detail = await getCompetition(competitionId)
+  if (detail && detail.participationMode === 'SOLO') {
+    ElMessage.warning('该竞赛为个人赛，无需组队，不能发布招募')
+    form.competitionId = null
+    return
+  }
+  roleTags.value = (detail && detail.roles) || []
+  if (detail && detail.signupEnd) {
+    form.recruitDeadline = detail.signupEnd
+  }
+  if (detail && detail.teamMax && form.memberLimit > detail.teamMax) {
+    form.memberLimit = detail.teamMax
+  }
+  if (detail && detail.teamMin && form.memberLimit < detail.teamMin) {
+    form.memberLimit = detail.teamMin
   }
 }
 
@@ -186,12 +205,8 @@ const save = async () => {
 }
 
 onMounted(async () => {
-  const [competitionResult, roleTagList] = await Promise.all([
-    listCompetitions({ page: 1, size: 100, sort: 'latest' }),
-    getTags('ROLE')
-  ])
+  const competitionResult = await listCompetitions({ page: 1, size: 100, sort: 'latest' })
   competitions.value = (competitionResult && competitionResult.records) || []
-  roleTags.value = roleTagList || []
 })
 </script>
 
@@ -314,6 +329,15 @@ onMounted(async () => {
 .add-need:hover {
   color: var(--color-primary);
   border-color: var(--color-primary);
+}
+
+.role-hint {
+  margin-top: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-bg-muted);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
 }
 
 .add-need:focus-visible {

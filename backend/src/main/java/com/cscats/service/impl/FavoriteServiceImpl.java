@@ -62,7 +62,8 @@ public class FavoriteServiceImpl implements FavoriteService {
                 continue;
             }
             SignupStatus signupStatus = SignupStatus.of(
-                    competition.getSignupStart(), competition.getSignupEnd(), now);
+                    competition.getSignupStart(), competition.getSignupEnd(),
+                    competition.getContestEnd(), now);
             FavoriteItemVO vo = new FavoriteItemVO();
             vo.setCompetitionId(competition.getId());
             vo.setName(competition.getName());

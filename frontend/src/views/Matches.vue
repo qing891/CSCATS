@@ -3,7 +3,7 @@
     <header class="page-head">
       <h1>智能匹配</h1>
       <div class="head-ops">
-        <span class="mode-tag">规则画像</span>
+        <span class="mode-tag" :title="profileSummary">{{ profileSource === 'AI' ? 'AI 画像' : '规则画像' }}</span>
         <el-button text @click="router.push('/profile')">完善技能画像</el-button>
       </div>
     </header>
@@ -161,6 +161,8 @@ const router = useRouter()
 const loading = ref(true)
 const competitions = ref([])
 const captainTeams = ref([])
+const profileSource = ref('RULE')
+const profileSummary = ref('')
 
 const formatDate = (value) => (value ? String(value).slice(0, 10) : '不限')
 
@@ -177,7 +179,10 @@ onMounted(async () => {
       getMatchMembers()
     ])
     if (compRes.status === 'fulfilled') {
-      competitions.value = compRes.value || []
+      const data = compRes.value || {}
+      competitions.value = data.competitions || []
+      profileSource.value = data.profileSource || 'RULE'
+      profileSummary.value = data.profileSummary || ''
     }
     if (memberRes.status === 'fulfilled') {
       captainTeams.value = memberRes.value || []

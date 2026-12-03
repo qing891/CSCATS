@@ -38,9 +38,9 @@ file:
 
 # AI 匹配配置：未配置 key 时自动降级为本地算法
 ai:
-  enabled: false
-  base-url: https://dashscope.aliyuncs.com/compatible-mode/v1
-  api-key:
-  model: qwen-plus
-  timeout: 5000
-  cache-hours: 24
+  enabled: ${AI_ENABLED:false}
+  base-url: ${AI_BASE_URL:https://api.deepseek.com}
+  api-key: ${AI_API_KEY:}
+  model: ${AI_MODEL:deepseek-chat}
+  timeout: ${AI_TIMEOUT:2500}
+  cache-hours: ${AI_CACHE_HOURS:24}

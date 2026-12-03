@@ -28,7 +28,12 @@ public enum SignupStatus {
         return label;
     }
 
-    public static SignupStatus of(LocalDateTime signupStart, LocalDateTime signupEnd, LocalDateTime now) {
+    public static SignupStatus of(LocalDateTime signupStart, LocalDateTime signupEnd,
+                                  LocalDateTime contestEnd, LocalDateTime now) {
+        // 上一届赛事已结束、下一届时间未公布时，统一按“待公布”展示
+        if (contestEnd != null && !contestEnd.isAfter(now)) {
+            return PENDING;
+        }
         if (signupEnd == null) {
             return PENDING;
         }

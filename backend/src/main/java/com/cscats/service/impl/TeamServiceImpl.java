@@ -9,6 +9,8 @@ import com.cscats.common.ResultCode;
 import com.cscats.dto.TeamCreateRequest;
 import com.cscats.dto.TeamQuery;
 import com.cscats.entity.Competition;
+import com.cscats.entity.CompetitionFormat;
+import com.cscats.entity.CompetitionRole;
 import com.cscats.entity.Tag;
 import com.cscats.entity.Team;
 import com.cscats.entity.TeamMember;
@@ -16,7 +18,9 @@ import com.cscats.entity.TeamRoleNeed;
 import com.cscats.entity.User;
 import com.cscats.entity.UserTag;
 import com.cscats.enums.TagType;
+import com.cscats.mapper.CompetitionFormatMapper;
 import com.cscats.mapper.CompetitionMapper;
+import com.cscats.mapper.CompetitionRoleMapper;
 import com.cscats.mapper.TagMapper;
 import com.cscats.mapper.TeamMapper;
 import com.cscats.mapper.TeamMemberMapper;
@@ -54,6 +58,8 @@ public class TeamServiceImpl implements TeamService {
     private final TeamMemberMapper teamMemberMapper;
     private final TeamRoleNeedMapper teamRoleNeedMapper;
     private final CompetitionMapper competitionMapper;
+    private final CompetitionFormatMapper competitionFormatMapper;
+    private final CompetitionRoleMapper competitionRoleMapper;
     private final TagMapper tagMapper;
     private final UserMapper userMapper;
     private final UserTagMapper userTagMapper;
@@ -62,6 +68,8 @@ public class TeamServiceImpl implements TeamService {
                            TeamMemberMapper teamMemberMapper,
                            TeamRoleNeedMapper teamRoleNeedMapper,
                            CompetitionMapper competitionMapper,
+                           CompetitionFormatMapper competitionFormatMapper,
+                           CompetitionRoleMapper competitionRoleMapper,
                            TagMapper tagMapper,
                            UserMapper userMapper,
                            UserTagMapper userTagMapper) {
@@ -69,6 +77,8 @@ public class TeamServiceImpl implements TeamService {
         this.teamMemberMapper = teamMemberMapper;
         this.teamRoleNeedMapper = teamRoleNeedMapper;
         this.competitionMapper = competitionMapper;
+        this.competitionFormatMapper = competitionFormatMapper;
+        this.competitionRoleMapper = competitionRoleMapper;
         this.tagMapper = tagMapper;
         this.userMapper = userMapper;
         this.userTagMapper = userTagMapper;
@@ -82,6 +92,22 @@ public class TeamServiceImpl implements TeamService {
             throw new BusinessException(ResultCode.NOT_FOUND.getCode(), "竞赛不存在或已下架");
         }
         LocalDateTime now = LocalDateTime.now();
+        CompetitionFormat format = competitionFormatMapper.selectOne(
+                new LambdaQueryWrapper<CompetitionFormat>()
+                        .eq(CompetitionFormat::getCompetitionId, request.getCompetitionId()));
+        if (format != null && "SOLO".equals(format.getMode())) {
+            throw new BusinessException(ResultCode.CONFLICT.getCode(), "该竞赛为个人赛，无需组队");
+        }
+        if (format != null && format.getMaxSize() != null
+                && request.getMemberLimit() != null && request.getMemberLimit() > format.getMaxSize()) {
+            throw new BusinessException(ResultCode.PARAM_ERROR.getCode(),
+                    "该竞赛队伍人数上限为 " + format.getMaxSize() + " 人");
+        }
+        if (format != null && format.getMinSize() != null
+                && request.getMemberLimit() != null && request.getMemberLimit() < format.getMinSize()) {
+            throw new BusinessException(ResultCode.PARAM_ERROR.getCode(),
+                    "该竞赛队伍人数下限为 " + format.getMinSize() + " 人");
+        }
         if (competition.getSignupEnd() != null && competition.getSignupEnd().isBefore(now)) {
             throw new BusinessException(ResultCode.CONFLICT.getCode(), "该竞赛报名已截止，无法发布招募");
         }
@@ -90,6 +116,7 @@ public class TeamServiceImpl implements TeamService {
         }
         ensureNotInTeam(userId, request.getCompetitionId());
         Map<Long, Integer> roleNeeds = validateRoleNeeds(request.getRoleNeeds());
+        ensureRolesAllowed(request.getCompetitionId(), roleNeeds.keySet());
 
         Team team = new Team();
         team.setCompetitionId(request.getCompetitionId());
@@ -410,6 +437,27 @@ public class TeamServiceImpl implements TeamService {
             }
         }
         return result;
+    }
+
+    private void ensureRolesAllowed(Long competitionId, Collection<Long> roleTagIds) {
+        if (roleTagIds == null || roleTagIds.isEmpty()) {
+            return;
+        }
+        List<CompetitionRole> relations = competitionRoleMapper.selectList(
+                new LambdaQueryWrapper<CompetitionRole>()
+                        .eq(CompetitionRole::getCompetitionId, competitionId));
+        if (relations.isEmpty()) {
+            throw new BusinessException(ResultCode.PARAM_ERROR.getCode(), "该竞赛暂未配置队内角色");
+        }
+        Set<Long> allowed = new LinkedHashSet<>();
+        for (CompetitionRole relation : relations) {
+            allowed.add(relation.getRoleTagId());
+        }
+        for (Long roleTagId : roleTagIds) {
+            if (!allowed.contains(roleTagId)) {
+                throw new BusinessException(ResultCode.PARAM_ERROR.getCode(), "该竞赛不支持所选需求角色");
+            }
+        }
     }
 
     private Map<Long, Tag> loadTags(Collection<Long> tagIds) {

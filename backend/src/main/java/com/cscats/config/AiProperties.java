@@ -20,7 +20,7 @@ public class AiProperties {
 
     private String model;
 
-    private int timeout = 5000;
+    private int timeout = 2500;
 
     private int cacheHours = 24;
 }

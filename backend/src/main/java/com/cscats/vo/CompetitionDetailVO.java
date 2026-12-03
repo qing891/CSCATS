@@ -55,4 +55,17 @@ public class CompetitionDetailVO {
     private Boolean favorited;
 
     private long teamCount;
+
+    /** SOLO 个人 / TEAM 团队 / MIXED 均可 */
+    private String participationMode;
+
+    /** 参赛形式文案：个人赛 / 团队赛 / 个人或团队 */
+    private String participationLabel;
+
+    private Integer teamMin;
+
+    private Integer teamMax;
+
+    /** 该竞赛允许的队内角色，个人赛为空 */
+    private List<TagVO> roles;
 }

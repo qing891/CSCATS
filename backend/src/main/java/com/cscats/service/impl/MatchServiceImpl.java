@@ -20,10 +20,12 @@ import com.cscats.mapper.TeamRequestMapper;
 import com.cscats.mapper.TeamRoleNeedMapper;
 import com.cscats.mapper.UserMapper;
 import com.cscats.mapper.UserTagMapper;
+import com.cscats.service.AiProfileService;
 import com.cscats.service.MatchService;
 import com.cscats.vo.MatchCaptainTeamVO;
 import com.cscats.vo.MatchCompetitionVO;
 import com.cscats.vo.MatchMemberVO;
+import com.cscats.vo.MatchOverviewVO;
 import com.cscats.vo.MatchTeamVO;
 import org.springframework.stereotype.Service;
 
@@ -91,6 +93,17 @@ public class MatchServiceImpl implements MatchService {
         analyst.put("编程开发", 0.4);
         analyst.put("经管商业", 0.2);
         ROLE_SKILLS.put("数据分析", analyst);
+
+        Map<String, Double> hardware = new HashMap<>();
+        hardware.put("实验科研", 1.0);
+        hardware.put("编程开发", 0.4);
+        hardware.put("数理建模", 0.3);
+        ROLE_SKILLS.put("硬件手", hardware);
+
+        Map<String, Double> thesis = new HashMap<>();
+        thesis.put("文案撰写", 1.0);
+        thesis.put("数理建模", 0.3);
+        ROLE_SKILLS.put("论文写作", thesis);
     }
 
     private final TeamMapper teamMapper;
@@ -102,6 +115,7 @@ public class MatchServiceImpl implements MatchService {
     private final TagMapper tagMapper;
     private final UserTagMapper userTagMapper;
     private final UserMapper userMapper;
+    private final AiProfileService aiProfileService;
 
     public MatchServiceImpl(TeamMapper teamMapper,
                             TeamRoleNeedMapper teamRoleNeedMapper,
@@ -111,7 +125,8 @@ public class MatchServiceImpl implements MatchService {
                             CompetitionTagMapper competitionTagMapper,
                             TagMapper tagMapper,
                             UserTagMapper userTagMapper,
-                            UserMapper userMapper) {
+                            UserMapper userMapper,
+                            AiProfileService aiProfileService) {
         this.teamMapper = teamMapper;
         this.teamRoleNeedMapper = teamRoleNeedMapper;
         this.teamMemberMapper = teamMemberMapper;
@@ -121,6 +136,7 @@ public class MatchServiceImpl implements MatchService {
         this.tagMapper = tagMapper;
         this.userTagMapper = userTagMapper;
         this.userMapper = userMapper;
+        this.aiProfileService = aiProfileService;
     }
 
     // ==================== 队员视角：推荐队伍 ====================
@@ -135,12 +151,24 @@ public class MatchServiceImpl implements MatchService {
     // ==================== 队员视角：意向学科 → 竞赛 → 队伍 ====================
 
     @Override
-    public List<MatchCompetitionVO> matchCompetitions(Long userId) {
+    public MatchOverviewVO matchCompetitions(Long userId) {
+        MatchOverviewVO overview = new MatchOverviewVO();
         Map<Long, Tag> categories = categoryTags();
-        Map<String, Double> mySkills = mySkillRatios(userId, skillTagNames());
+        Map<String, Double> ruleSkills = mySkillRatios(userId, skillTagNames());
         Set<Long> myIntentions = myIntentionIds(userId, categories.keySet());
+        List<String> intentionNames = new ArrayList<>();
+        for (Long tagId : myIntentions) {
+            Tag tag = categories.get(tagId);
+            if (tag != null) {
+                intentionNames.add(tag.getName());
+            }
+        }
+        AiProfileService.Profile profile = aiProfileService.analyze(userId, ruleSkills, intentionNames);
+        overview.setProfileSource(profile.getSource());
+        overview.setProfileSummary(profile.getSummary());
+        Map<String, Double> mySkills = profile.getSkillRatios();
         if (mySkills.isEmpty() || myIntentions.isEmpty()) {
-            return new ArrayList<>();
+            return overview;
         }
 
         // 意向学科命中的竞赛
@@ -154,7 +182,7 @@ public class MatchServiceImpl implements MatchService {
                     .add(relation.getTagId());
         }
         if (tagIdsByCompetition.isEmpty()) {
-            return new ArrayList<>();
+            return overview;
         }
 
         Map<Long, Competition> competitions = new HashMap<>();
@@ -164,7 +192,7 @@ public class MatchServiceImpl implements MatchService {
             }
         }
         if (competitions.isEmpty()) {
-            return new ArrayList<>();
+            return overview;
         }
 
         List<MatchTeamVO> scoredTeams = scoreTeams(userId, mySkills, competitions.keySet());
@@ -212,8 +240,9 @@ public class MatchServiceImpl implements MatchService {
             return Long.compare(b.getCompetitionId(), a.getCompetitionId());
         });
 
-        return result.size() > MAX_COMPETITIONS
-                ? new ArrayList<>(result.subList(0, MAX_COMPETITIONS)) : result;
+        overview.setCompetitions(result.size() > MAX_COMPETITIONS
+                ? new ArrayList<>(result.subList(0, MAX_COMPETITIONS)) : result);
+        return overview;
     }
 
     // ==================== 队长视角：为我的队伍推荐队员 ====================

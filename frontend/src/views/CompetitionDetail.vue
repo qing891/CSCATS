@@ -13,6 +13,7 @@
           <div class="chips">
             <span v-if="detail.categoryName" class="chip chip--category">{{ detail.categoryName }}</span>
             <span v-if="detail.levelName" class="chip chip--level">{{ detail.levelName }}</span>
+            <span v-if="detail.participationLabel" class="chip chip--level">{{ detail.participationLabel }}</span>
           </div>
           <h1>{{ detail.name }}</h1>
           <p class="organizer">{{ detail.organizer || '主办方待补充' }}</p>
@@ -66,14 +67,26 @@
                 <span class="timeline__value num">{{ item.value }}</span>
               </div>
             </div>
+            <p v-if="schedulePast" class="schedule-hint">
+              <Info :size="14" />
+              <span>2027 年赛程暂未公布，以下为上一届时间安排，仅供参考。</span>
+            </p>
+            <p v-else-if="schedulePending" class="schedule-hint">
+              <Info :size="14" />
+              <span>官方暂未公布赛程，请以官网通知为准。</span>
+            </p>
           </section>
 
           <section class="panel">
             <div class="panel-head">
               <h2>本竞赛的招募队伍</h2>
-              <span class="muted">共 {{ detail.teamCount }} 支</span>
+              <span v-if="detail.participationMode !== 'SOLO'" class="muted">共 {{ detail.teamCount }} 支</span>
             </div>
-            <div class="empty-inline">
+            <div v-if="detail.participationMode === 'SOLO'" class="empty-inline">
+              <Info :size="28" />
+              <p>该竞赛为个人赛，无需组队，可直接按官网要求报名参赛。</p>
+            </div>
+            <div v-else class="empty-inline">
               <Users :size="28" />
               <p>该竞赛暂无招募队伍，去组队广场看看其他正在招募的队伍。</p>
             </div>
@@ -84,10 +97,11 @@
           <section class="panel panel--official">
             <h2>官方入口</h2>
             <template v-if="detail.officialUrl && detail.officialVerified === 1">
-              <a :href="detail.officialUrl" target="_blank" rel="noopener" class="official-link">
+              <a :href="detail.officialUrl" target="_blank" rel="noopener noreferrer" class="official-link">
                 <span>访问赛事官网</span>
                 <ExternalLink :size="15" />
               </a>
+              <p class="official-url">{{ detail.officialUrl }}</p>
             </template>
             <template v-else>
               <div class="official-pending">
@@ -181,8 +195,22 @@ const schedule = computed(() => {
   ]
 })
 
+const schedulePending = computed(() => {
+  const data = detail.value || {}
+  return !data.signupStart && !data.signupEnd && !data.contestStart && !data.contestEnd
+})
+
+const schedulePast = computed(() => {
+  const data = detail.value || {}
+  if (!data.contestEnd) {
+    return false
+  }
+  const end = new Date(data.contestEnd.replace(' ', 'T')).getTime()
+  return !Number.isNaN(end) && end < Date.now()
+})
+
 const countdown = computed(() => {
-  if (!detail.value || !detail.value.signupEnd) {
+  if (!detail.value || !detail.value.signupEnd || detail.value.signupStatus === 'PENDING') {
     return ''
   }
   const end = new Date(detail.value.signupEnd.replace(' ', 'T')).getTime()
@@ -495,6 +523,19 @@ onMounted(async () => {
   color: var(--color-text);
 }
 
+.schedule-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-warning-soft);
+  border-radius: var(--radius-sm);
+  color: var(--color-warning);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
 .panel-head {
   display: flex;
   align-items: baseline;
@@ -540,6 +581,14 @@ onMounted(async () => {
 
 .official-link:hover {
   background: var(--c-primary-200);
+}
+
+.official-url {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  word-break: break-all;
+  user-select: all;
 }
 
 .official-pending {
