@@ -55,18 +55,24 @@ public class MatchServiceImpl implements MatchService {
     /** 角色 → 技能权重 */
     private static final Map<String, Map<String, Double>> ROLE_SKILLS = new HashMap<>();
 
+    /** 角色核心技能：必须达到门槛才算真正匹配，避免用次要技能硬凑 */
+    private static final Map<String, String> ROLE_CORE_SKILL = new HashMap<>();
+    private static final Map<String, Double> ROLE_CORE_MIN = new HashMap<>();
+
+    /** 竞赛学科方向 → 相关技能权重 */
+    private static final Map<String, Map<String, Double>> CATEGORY_SKILLS = new HashMap<>();
+
     static {
         Map<String, Double> model = new HashMap<>();
         model.put("数理建模", 1.0);
         model.put("数据分析", 0.5);
-        model.put("实验科研", 0.3);
-        model.put("编程开发", 0.3);
+        model.put("编程开发", 0.25);
         ROLE_SKILLS.put("建模手", model);
 
         Map<String, Double> coder = new HashMap<>();
         coder.put("编程开发", 1.0);
-        coder.put("数据分析", 0.4);
-        coder.put("实验科研", 0.2);
+        coder.put("数据分析", 0.35);
+        coder.put("数理建模", 0.2);
         ROLE_SKILLS.put("编程手", coder);
 
         Map<String, Double> writer = new HashMap<>();
@@ -90,20 +96,113 @@ public class MatchServiceImpl implements MatchService {
         Map<String, Double> analyst = new HashMap<>();
         analyst.put("数据分析", 1.0);
         analyst.put("数理建模", 0.4);
-        analyst.put("编程开发", 0.4);
+        analyst.put("编程开发", 0.3);
         analyst.put("经管商业", 0.2);
         ROLE_SKILLS.put("数据分析", analyst);
 
         Map<String, Double> hardware = new HashMap<>();
-        hardware.put("实验科研", 1.0);
-        hardware.put("编程开发", 0.4);
-        hardware.put("数理建模", 0.3);
+        hardware.put("工程硬件", 1.0);
+        hardware.put("实验科研", 0.6);
+        hardware.put("编程开发", 0.3);
+        hardware.put("数理建模", 0.2);
         ROLE_SKILLS.put("硬件手", hardware);
 
         Map<String, Double> thesis = new HashMap<>();
         thesis.put("文案撰写", 1.0);
+        thesis.put("实验科研", 0.5);
         thesis.put("数理建模", 0.3);
         ROLE_SKILLS.put("论文写作", thesis);
+
+        ROLE_CORE_SKILL.put("建模手", "数理建模");
+        ROLE_CORE_MIN.put("建模手", 0.55);
+        ROLE_CORE_SKILL.put("编程手", "编程开发");
+        ROLE_CORE_MIN.put("编程手", 0.6);
+        ROLE_CORE_SKILL.put("文案手", "文案撰写");
+        ROLE_CORE_MIN.put("文案手", 0.5);
+        ROLE_CORE_SKILL.put("答辩手", "演讲路演");
+        ROLE_CORE_MIN.put("答辩手", 0.5);
+        ROLE_CORE_SKILL.put("设计手", "UI视觉设计");
+        ROLE_CORE_MIN.put("设计手", 0.5);
+        ROLE_CORE_SKILL.put("数据分析", "数据分析");
+        ROLE_CORE_MIN.put("数据分析", 0.5);
+        ROLE_CORE_SKILL.put("硬件手", "工程硬件");
+        ROLE_CORE_MIN.put("硬件手", 0.5);
+        ROLE_CORE_SKILL.put("论文写作", "文案撰写");
+        ROLE_CORE_MIN.put("论文写作", 0.5);
+
+        Map<String, Double> innovation = new HashMap<>();
+        innovation.put("文案撰写", 0.6);
+        innovation.put("演讲路演", 0.6);
+        innovation.put("经管商业", 0.6);
+        innovation.put("数据分析", 0.3);
+        CATEGORY_SKILLS.put("创新创业", innovation);
+
+        Map<String, Double> it = new HashMap<>();
+        it.put("编程开发", 1.0);
+        it.put("数据分析", 0.4);
+        it.put("数理建模", 0.2);
+        CATEGORY_SKILLS.put("信息技术", it);
+
+        Map<String, Double> mechanical = new HashMap<>();
+        mechanical.put("工程硬件", 1.0);
+        mechanical.put("实验科研", 0.5);
+        mechanical.put("数理建模", 0.2);
+        CATEGORY_SKILLS.put("机械工程", mechanical);
+
+        Map<String, Double> business = new HashMap<>();
+        business.put("经管商业", 1.0);
+        business.put("数据分析", 0.5);
+        business.put("文案撰写", 0.5);
+        business.put("演讲路演", 0.3);
+        CATEGORY_SKILLS.put("经管商科", business);
+
+        Map<String, Double> design = new HashMap<>();
+        design.put("UI视觉设计", 1.0);
+        design.put("视频多媒体", 0.6);
+        design.put("文案撰写", 0.3);
+        CATEGORY_SKILLS.put("设计艺术", design);
+
+        Map<String, Double> civil = new HashMap<>();
+        civil.put("工程硬件", 0.4);
+        civil.put("数理建模", 0.4);
+        civil.put("UI视觉设计", 0.3);
+        civil.put("实验科研", 0.3);
+        CATEGORY_SKILLS.put("建筑土木", civil);
+
+        Map<String, Double> electrical = new HashMap<>();
+        electrical.put("工程硬件", 1.0);
+        electrical.put("编程开发", 0.5);
+        electrical.put("实验科研", 0.4);
+        CATEGORY_SKILLS.put("电子电气", electrical);
+
+        Map<String, Double> vocational = new HashMap<>();
+        vocational.put("工程硬件", 0.6);
+        vocational.put("编程开发", 0.4);
+        vocational.put("实验科研", 0.4);
+        vocational.put("文案撰写", 0.2);
+        CATEGORY_SKILLS.put("高职技能", vocational);
+
+        Map<String, Double> energy = new HashMap<>();
+        energy.put("实验科研", 1.0);
+        energy.put("数理建模", 0.4);
+        CATEGORY_SKILLS.put("能源化工", energy);
+
+        Map<String, Double> science = new HashMap<>();
+        science.put("数理建模", 1.0);
+        science.put("数据分析", 0.6);
+        science.put("编程开发", 0.3);
+        CATEGORY_SKILLS.put("数理基础", science);
+
+        Map<String, Double> language = new HashMap<>();
+        language.put("外文语言", 1.0);
+        language.put("演讲路演", 0.5);
+        language.put("文案撰写", 0.4);
+        CATEGORY_SKILLS.put("外语人文", language);
+
+        Map<String, Double> medical = new HashMap<>();
+        medical.put("实验科研", 1.0);
+        medical.put("文案撰写", 0.3);
+        CATEGORY_SKILLS.put("医学健康", medical);
     }
 
     private final TeamMapper teamMapper;
@@ -482,7 +581,19 @@ public class MatchServiceImpl implements MatchService {
             leaders.put(leader.getId(), leader);
         }
 
-        Set<Long> myIntentions = myIntentionIds(userId, categoryTags().keySet());
+        Map<Long, Tag> categories = categoryTags();
+        Map<Long, List<String>> categoryNamesByCompetition = new HashMap<>();
+        for (CompetitionTag relation : competitionTagMapper.selectList(new LambdaQueryWrapper<CompetitionTag>()
+                .in(CompetitionTag::getCompetitionId, competitionIds))) {
+            Tag tag = categories.get(relation.getTagId());
+            if (tag != null) {
+                categoryNamesByCompetition
+                        .computeIfAbsent(relation.getCompetitionId(), key -> new ArrayList<>())
+                        .add(tag.getName());
+            }
+        }
+
+        Set<Long> myIntentions = myIntentionIds(userId, categories.keySet());
         Set<Long> myCategoryCompetitions = new HashSet<>();
         if (!myIntentions.isEmpty()) {
             for (CompetitionTag relation : competitionTagMapper.selectList(new LambdaQueryWrapper<CompetitionTag>()
@@ -515,6 +626,13 @@ public class MatchServiceImpl implements MatchService {
                 continue;
             }
 
+            List<String> qualifiedRoles = new ArrayList<>();
+            for (String roleName : needRoleNames) {
+                if (roleQualified(roleName, mySkills)) {
+                    qualifiedRoles.add(roleName);
+                }
+            }
+
             double numerator = 0;
             double denominator = 0;
             for (Map.Entry<String, Double> entry : needVector.entrySet()) {
@@ -537,15 +655,25 @@ public class MatchServiceImpl implements MatchService {
                 if (roleScore > bestRoleFit) {
                     bestRoleFit = roleScore;
                 }
-                if (roleScore >= 0.5) {
+                if (qualifiedRoles.contains(roleName) && roleScore >= 0.5) {
                     matchedRoles.add(roleName);
                 }
             }
 
+            double categoryFit = categoryFit(
+                    categoryNamesByCompetition.get(team.getCompetitionId()), mySkills);
+            // 核心角色不匹配时，只要竞赛方向与技能相关仍可作为补充成员
+            if (qualifiedRoles.isEmpty() && categoryFit < 0.5) {
+                continue;
+            }
             boolean intentionHit = myCategoryCompetitions.contains(team.getCompetitionId());
-            int score = (int) Math.round(bestRoleFit * 90 + roleFit * 10 + (intentionHit ? 5 : 0));
+            if (!myIntentions.isEmpty() && !intentionHit && categoryFit < 0.6) {
+                continue;
+            }
+            int score = (int) Math.round(
+                    bestRoleFit * 60 + categoryFit * 25 + roleFit * 10 + (intentionHit ? 5 : 0));
             score = Math.min(99, score);
-            if (score <= 0) {
+            if (score < 40) {
                 continue;
             }
 
@@ -557,6 +685,7 @@ public class MatchServiceImpl implements MatchService {
             vo.setTeamName(team.getName());
             vo.setCompetitionId(team.getCompetitionId());
             vo.setCompetitionName(competition == null ? null : competition.getName());
+            vo.setLeaderId(team.getLeaderId());
             vo.setLeaderName(leader == null ? null
                     : (leader.getRealName() == null || leader.getRealName().isEmpty()
                     ? leader.getUsername() : leader.getRealName()));
@@ -567,7 +696,9 @@ public class MatchServiceImpl implements MatchService {
             vo.setMatchedRoles(matchedRoles);
             vo.setMatchedSkills(topMatchedSkills(needVector, mySkills));
             vo.setScore(score);
-            vo.setReason(reasonOf(matchedRoles, bestRoleFit));
+            vo.setReason(matchedRoles.isEmpty() && categoryFit >= 0.5
+                    ? "竞赛方向与你的技能较匹配，可作为补充成员"
+                    : reasonOf(matchedRoles, bestRoleFit));
             result.add(vo);
         }
 
@@ -613,9 +744,19 @@ public class MatchServiceImpl implements MatchService {
         }
         double roleFit = denominator == 0 ? 0 : numerator / denominator;
 
+        List<String> qualifiedRoles = new ArrayList<>();
+        for (String roleName : needRoles) {
+            if (roleQualified(roleName, skills)) {
+                qualifiedRoles.add(roleName);
+            }
+        }
+        if (qualifiedRoles.isEmpty()) {
+            return null;
+        }
+
         List<String> matchedRoles = new ArrayList<>();
         double bestRoleFit = 0;
-        for (String roleName : needRoles) {
+        for (String roleName : qualifiedRoles) {
             Map<String, Double> affinities = ROLE_SKILLS.get(roleName);
             if (affinities == null) {
                 continue;
@@ -633,7 +774,7 @@ public class MatchServiceImpl implements MatchService {
                 && !Collections.disjoint(candidateIntentions, competitionCategoryIds);
         int score = (int) Math.round(bestRoleFit * 90 + roleFit * 10 + (intentionHit ? 5 : 0));
         score = Math.min(99, score);
-        if (score <= 0) {
+        if (score < 50) {
             return null;
         }
 
@@ -708,6 +849,42 @@ public class MatchServiceImpl implements MatchService {
             }
         }
         return vector;
+    }
+
+    private double categoryFit(List<String> categoryNames, Map<String, Double> skills) {
+        if (categoryNames == null || categoryNames.isEmpty()) {
+            return 0;
+        }
+        double best = 0;
+        for (String name : categoryNames) {
+            Map<String, Double> affinities = CATEGORY_SKILLS.get(name);
+            if (affinities != null) {
+                best = Math.max(best, fitScore(affinities, skills));
+            }
+        }
+        return best;
+    }
+
+    /**
+     * 角色核心技能门槛：避免仅凭次要技能被推荐到不相关角色
+     */
+    private boolean roleQualified(String roleName, Map<String, Double> skills) {
+        if ("论文写作".equals(roleName)) {
+            return skillAtLeast(skills, "文案撰写", 0.5) || skillAtLeast(skills, "数理建模", 0.7);
+        }
+        if ("设计手".equals(roleName)) {
+            return skillAtLeast(skills, "UI视觉设计", 0.5) || skillAtLeast(skills, "视频多媒体", 0.6);
+        }
+        String core = ROLE_CORE_SKILL.get(roleName);
+        if (core == null) {
+            return false;
+        }
+        return skillAtLeast(skills, core, ROLE_CORE_MIN.getOrDefault(roleName, 0.5));
+    }
+
+    private boolean skillAtLeast(Map<String, Double> skills, String name, double min) {
+        Double value = skills.get(name);
+        return value != null && value >= min;
     }
 
     private double fitScore(Map<String, Double> affinities, Map<String, Double> skills) {

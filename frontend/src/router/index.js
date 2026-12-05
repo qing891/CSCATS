@@ -15,6 +15,7 @@ const CompetitionSquare = () => import('@/views/CompetitionSquare.vue')
 const CompetitionDetail = () => import('@/views/CompetitionDetail.vue')
 const Profile = () => import('@/views/Profile.vue')
 const Notifications = () => import('@/views/Notifications.vue')
+const Friends = () => import('@/views/Friends.vue')
 const Favorites = () => import('@/views/Favorites.vue')
 const Matches = () => import('@/views/Matches.vue')
 const AdminTeams = () => import('@/views/AdminTeams.vue')
@@ -40,6 +41,7 @@ const routes = [
   { path: '/matches', component: Matches, meta: { layout: 'student', title: '智能匹配' } },
   { path: '/profile', component: Profile, meta: { layout: 'student', title: '个人档案' } },
   { path: '/notifications', component: Notifications, meta: { layout: 'student', title: '消息中心' } },
+  { path: '/friends', component: Friends, meta: { layout: 'student', title: '好友与私聊' } },
   { path: '/announcements', component: Announcements, meta: { layout: 'student', title: '公告' } },
   { path: '/announcements/:id', component: AnnouncementDetail, meta: { layout: 'student', title: '公告详情' } },
 

@@ -15,6 +15,7 @@ public class MatchTeamVO {
     private String teamName;
     private Long competitionId;
     private String competitionName;
+    private Long leaderId;
     private String leaderName;
     private Integer memberCount;
     private Integer memberLimit;

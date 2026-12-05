@@ -169,7 +169,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="备注">
-          <el-input v-model="form.remark" size="large" maxlength="255" placeholder="如 入榜年份、高职赛等" />
+          <el-input v-model="form.remark" size="large" maxlength="255" placeholder="如 入榜年份、S级等" />
         </el-form-item>
         <el-form-item label="状态">
           <el-radio-group v-model="form.status">

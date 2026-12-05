@@ -104,7 +104,15 @@ public class AiProfileService {
             String name = item.path("name").asText("");
             int score = item.path("score").asInt(-1);
             if (allowed.contains(name) && score >= 0) {
-                skillRatios.put(name, Math.min(100, score) / 100.0);
+                double aiRatio = Math.min(100, score) / 100.0;
+                Double ruleRatio = ruleSkills.get(name);
+                if (ruleRatio != null) {
+                    // 限制模型对自评分的调整幅度，避免画像偏离真实技能
+                    double lower = Math.max(0, ruleRatio - 0.15);
+                    double upper = Math.min(1, ruleRatio + 0.15);
+                    aiRatio = Math.max(lower, Math.min(upper, aiRatio));
+                }
+                skillRatios.put(name, aiRatio);
                 applied++;
             }
         }

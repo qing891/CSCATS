@@ -57,6 +57,12 @@
                   </div>
                   <div class="meta">
                     <span>队长 {{ team.leaderName || '待补充' }}</span>
+                    <FriendButton
+                      v-if="team.leaderId"
+                      :user-id="team.leaderId"
+                      :relation="relationOf(team.leaderId)"
+                      @sent="markSent"
+                    />
                     <span class="num">{{ team.memberCount }}/{{ team.memberLimit }} 人</span>
                     <span>招募截止 {{ formatDate(team.recruitDeadline) }}</span>
                   </div>
@@ -128,6 +134,11 @@
                   <strong>{{ member.score }}</strong>
                   <span>匹配</span>
                 </div>
+                <FriendButton
+                  :user-id="member.userId"
+                  :relation="relationOf(member.userId)"
+                  @sent="markSent"
+                />
               </div>
             </div>
 
@@ -155,6 +166,8 @@ import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ChevronRight, Compass, Users } from 'lucide-vue-next'
 import { getMatchCompetitions, getMatchMembers } from '@/api/matches'
+import { getFriendRelations } from '@/api/friends'
+import FriendButton from '@/components/FriendButton.vue'
 
 const router = useRouter()
 
@@ -163,6 +176,44 @@ const competitions = ref([])
 const captainTeams = ref([])
 const profileSource = ref('RULE')
 const profileSummary = ref('')
+const relations = ref({})
+
+const relationOf = (userId) => relations.value[userId] || 'NONE'
+
+const markSent = (userId) => {
+  relations.value = { ...relations.value, [userId]: 'PENDING_OUT' }
+}
+
+const loadRelations = async () => {
+  const ids = new Set()
+  competitions.value.forEach((comp) => {
+    ;(comp.teams || []).forEach((team) => {
+      if (team.leaderId) {
+        ids.add(team.leaderId)
+      }
+    })
+  })
+  captainTeams.value.forEach((team) => {
+    ;(team.candidates || []).forEach((member) => {
+      if (member.userId) {
+        ids.add(member.userId)
+      }
+    })
+  })
+  if (!ids.size) {
+    return
+  }
+  try {
+    const list = (await getFriendRelations([...ids])) || []
+    const map = {}
+    list.forEach((item) => {
+      map[item.userId] = item.relation
+    })
+    relations.value = map
+  } catch (e) {
+    relations.value = {}
+  }
+}
 
 const formatDate = (value) => (value ? String(value).slice(0, 10) : '不限')
 
@@ -187,6 +238,7 @@ onMounted(async () => {
     if (memberRes.status === 'fulfilled') {
       captainTeams.value = memberRes.value || []
     }
+    await loadRelations()
   } finally {
     loading.value = false
   }

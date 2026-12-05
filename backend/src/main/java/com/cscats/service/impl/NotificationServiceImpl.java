@@ -116,6 +116,8 @@ public class NotificationServiceImpl implements NotificationService {
                 return "赛事提醒";
             case "ANNOUNCEMENT":
                 return "公告";
+            case "FRIEND":
+                return "好友申请";
             default:
                 return "系统";
         }

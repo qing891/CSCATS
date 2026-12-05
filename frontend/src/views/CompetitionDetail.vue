@@ -80,16 +80,36 @@
           <section class="panel">
             <div class="panel-head">
               <h2>本竞赛的招募队伍</h2>
-              <span v-if="detail.participationMode !== 'SOLO'" class="muted">共 {{ detail.teamCount }} 支</span>
+              <span v-if="detail.participationMode !== 'SOLO' && teamsTotal" class="muted">
+                共 {{ teamsTotal }} 支
+              </span>
             </div>
             <div v-if="detail.participationMode === 'SOLO'" class="empty-inline">
               <Info :size="28" />
               <p>该竞赛为个人赛，无需组队，可直接按官网要求报名参赛。</p>
             </div>
-            <div v-else class="empty-inline">
-              <Users :size="28" />
-              <p>该竞赛暂无招募队伍，去组队广场看看其他正在招募的队伍。</p>
-            </div>
+            <template v-else>
+              <div v-if="teams.length" class="team-list">
+                <router-link
+                  v-for="team in teams"
+                  :key="team.id"
+                  :to="`/teams/${team.id}`"
+                  class="team-row"
+                >
+                  <div class="team-row__main">
+                    <strong>{{ team.name }}</strong>
+                    <p>{{ team.intro || '暂无队伍简介' }}</p>
+                  </div>
+                  <span class="team-row__meta num">
+                    {{ team.memberCount || 1 }}/{{ team.memberLimit || '—' }} 人
+                  </span>
+                </router-link>
+              </div>
+              <div v-else class="empty-inline">
+                <Users :size="28" />
+                <p>该竞赛暂无招募队伍，去组队广场看看其他正在招募的队伍。</p>
+              </div>
+            </template>
           </section>
         </div>
 
@@ -153,6 +173,7 @@ import {
 } from 'lucide-vue-next'
 import { getCompetition } from '@/api/competitions'
 import { addFavorite, removeFavorite } from '@/api/favorites'
+import { listRecruitments } from '@/api/teams'
 
 const route = useRoute()
 const router = useRouter()
@@ -160,6 +181,8 @@ const router = useRouter()
 const loading = ref(true)
 const detail = ref(null)
 const favBusy = ref(false)
+const teams = ref([])
+const teamsTotal = ref(0)
 
 const toggleFavorite = async () => {
   if (!detail.value || favBusy.value) {
@@ -234,9 +257,31 @@ const statusClass = (status) => ({
 
 const goBack = () => router.push('/competitions')
 
+const loadTeams = async () => {
+  if (!detail.value || detail.value.participationMode === 'SOLO') {
+    teams.value = []
+    teamsTotal.value = 0
+    return
+  }
+  try {
+    const result = await listRecruitments({
+      competitionId: detail.value.id,
+      page: 1,
+      size: 6,
+      sort: 'latest'
+    })
+    teams.value = (result && result.records) || []
+    teamsTotal.value = (result && result.total) || teams.value.length
+  } catch (e) {
+    teams.value = []
+    teamsTotal.value = 0
+  }
+}
+
 onMounted(async () => {
   try {
     detail.value = await getCompetition(route.params.id)
+    await loadTeams()
   } catch (e) {
     detail.value = null
   } finally {
@@ -563,6 +608,55 @@ onMounted(async () => {
 .empty-inline p {
   margin: 0;
   font-size: var(--text-sm);
+}
+
+.team-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.team-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  background: var(--color-bg-page);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+.team-row:hover {
+  border-color: var(--c-primary-300);
+}
+
+.team-row__main {
+  min-width: 0;
+}
+
+.team-row__main strong {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.team-row__main p {
+  margin: var(--space-1) 0 0;
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.team-row__meta {
+  flex: none;
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
 }
 
 .official-link {

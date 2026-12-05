@@ -14,6 +14,9 @@ CREATE DATABASE IF NOT EXISTS `cscats`
 USE `cscats`;
 
 DROP TABLE IF EXISTS `ai_match_result`;
+DROP TABLE IF EXISTS `chat_message`;
+DROP TABLE IF EXISTS `friendship`;
+DROP TABLE IF EXISTS `friend_request`;
 DROP TABLE IF EXISTS `operation_log`;
 DROP TABLE IF EXISTS `announcement_read`;
 DROP TABLE IF EXISTS `announcement`;
@@ -261,7 +264,7 @@ CREATE TABLE `team_message` (
 CREATE TABLE `notification` (
   `id`         BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
   `user_id`    BIGINT       NOT NULL COMMENT '接收人',
-  `type`       VARCHAR(24)  NOT NULL COMMENT 'APPLY/AUDIT/INVITE/REMINDER/ANNOUNCEMENT/SYSTEM',
+  `type`       VARCHAR(24)  NOT NULL COMMENT 'APPLY/AUDIT/INVITE/REMINDER/ANNOUNCEMENT/FRIEND/SYSTEM',
   `title`      VARCHAR(100) NOT NULL COMMENT '标题',
   `content`    VARCHAR(500) DEFAULT NULL COMMENT '内容',
   `link`       VARCHAR(255) DEFAULT NULL COMMENT '前端跳转地址',
@@ -271,6 +274,61 @@ CREATE TABLE `notification` (
   PRIMARY KEY (`id`),
   KEY `idx_user_read_created` (`user_id`, `is_read`, `created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='站内通知';
+
+-- ------------------------------------------------------------
+-- 12.1 好友申请
+-- ------------------------------------------------------------
+CREATE TABLE `friend_request` (
+  `id`           BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `from_user_id` BIGINT       NOT NULL COMMENT '申请人',
+  `to_user_id`   BIGINT       NOT NULL COMMENT '接收人',
+  `message`      VARCHAR(200) DEFAULT NULL COMMENT '申请附言',
+  `status`       TINYINT      NOT NULL DEFAULT 0 COMMENT '0待处理 1已通过 2已拒绝 3已撤回',
+  `handled_at`   DATETIME     DEFAULT NULL COMMENT '处理时间',
+  `created_at`   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at`   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `pending_key`  VARCHAR(48)  GENERATED ALWAYS AS (
+                   IF(`status` = 0, CONCAT(`from_user_id`, ':', `to_user_id`), NULL)
+                 ) STORED COMMENT '待处理去重键',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_pending` (`pending_key`),
+  KEY `idx_to_status_created` (`to_user_id`, `status`, `created_at`),
+  KEY `idx_from_status_created` (`from_user_id`, `status`, `created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='好友申请';
+
+-- ------------------------------------------------------------
+-- 12.2 好友关系（双向两行）
+-- ------------------------------------------------------------
+CREATE TABLE `friendship` (
+  `id`                BIGINT   NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `user_id`           BIGINT   NOT NULL COMMENT '关系拥有者',
+  `friend_id`         BIGINT   NOT NULL COMMENT '好友',
+  `source_request_id` BIGINT   DEFAULT NULL COMMENT '来源申请',
+  `created_at`        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at`        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_user_friend` (`user_id`, `friend_id`),
+  KEY `idx_friend` (`friend_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='好友关系';
+
+-- ------------------------------------------------------------
+-- 12.3 好友私聊消息
+-- ------------------------------------------------------------
+CREATE TABLE `chat_message` (
+  `id`           BIGINT        NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `from_user_id` BIGINT        NOT NULL COMMENT '发送人',
+  `to_user_id`   BIGINT        NOT NULL COMMENT '接收人',
+  `pair_key`     VARCHAR(48)   GENERATED ALWAYS AS (
+                   CONCAT(LEAST(`from_user_id`, `to_user_id`), ':', GREATEST(`from_user_id`, `to_user_id`))
+                 ) STORED COMMENT '会话键',
+  `content`      VARCHAR(1000) NOT NULL COMMENT '消息内容',
+  `is_read`      TINYINT       NOT NULL DEFAULT 0 COMMENT '0未读 1已读',
+  `read_at`      DATETIME      DEFAULT NULL COMMENT '已读时间',
+  `created_at`   DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '发送时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_pair_id` (`pair_key`, `id`),
+  KEY `idx_to_unread` (`to_user_id`, `is_read`, `id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='好友私聊消息';
 
 -- ------------------------------------------------------------
 -- 13. 公告

@@ -15,6 +15,10 @@
         </nav>
 
         <div class="actions">
+          <router-link to="/friends" class="icon-button" title="好友私聊">
+            <MessageCircle :size="18" />
+            <span v-if="friendUnread > 0" class="notif-badge">{{ friendUnread > 99 ? '99+' : friendUnread }}</span>
+          </router-link>
           <router-link to="/notifications" class="icon-button" title="消息中心">
             <Bell :size="18" />
             <span v-if="unreadCount > 0" class="notif-badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
@@ -30,6 +34,7 @@
                 <el-dropdown-item command="profile">个人档案</el-dropdown-item>
                 <el-dropdown-item command="applications">我的申请</el-dropdown-item>
                 <el-dropdown-item command="favorites">我的收藏</el-dropdown-item>
+                <el-dropdown-item command="friends">我的好友</el-dropdown-item>
                 <el-dropdown-item divided command="logout">退出登录</el-dropdown-item>
               </el-dropdown-menu>
             </template>
@@ -45,21 +50,33 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Bell, ChevronDown } from 'lucide-vue-next'
+import { Bell, ChevronDown, MessageCircle } from 'lucide-vue-next'
 import { getMe, logout } from '@/api/auth'
 import { getUnreadCount } from '@/api/notifications'
+import { getFriendUnread } from '@/api/friends'
 
 const route = useRoute()
 const router = useRouter()
 const user = ref({})
 const unreadCount = ref(0)
+const friendUnread = ref(0)
+let unreadTimer = null
 
 const avatarText = computed(() => {
   const name = user.value.realName || user.value.username || '同学'
   return name.slice(0, 1)
 })
+
+const loadFriendUnread = async () => {
+  try {
+    const data = await getFriendUnread()
+    friendUnread.value = data ? data.total || 0 : 0
+  } catch (e) {
+    friendUnread.value = 0
+  }
+}
 
 const loadUnread = async () => {
   try {
@@ -67,11 +84,23 @@ const loadUnread = async () => {
   } catch (e) {
     unreadCount.value = 0
   }
+  await loadFriendUnread()
 }
 
 onMounted(async () => {
   user.value = (await getMe()) || {}
   await loadUnread()
+  unreadTimer = setInterval(() => {
+    if (!document.hidden) {
+      loadUnread()
+    }
+  }, 20000)
+  window.addEventListener('friend-unread-refresh', loadFriendUnread)
+})
+
+onBeforeUnmount(() => {
+  clearInterval(unreadTimer)
+  window.removeEventListener('friend-unread-refresh', loadFriendUnread)
 })
 
 watch(() => route.path, loadUnread)
@@ -85,7 +114,8 @@ const handleCommand = async (command) => {
   const map = {
     profile: '/profile',
     applications: '/applications',
-    favorites: '/favorites'
+    favorites: '/favorites',
+    friends: '/friends'
   }
   router.push(map[command])
 }

@@ -38,6 +38,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
                 "/teams", "/teams/*",
                 "/applications", "/favorites", "/matches", "/profile",
                 "/notifications", "/announcements", "/announcements/*",
+                "/friends",
                 "/403",
                 "/admin", "/admin/dashboard", "/admin/competitions", "/admin/tags",
                 "/admin/teams", "/admin/teams/*", "/admin/users", "/admin/users/*",
