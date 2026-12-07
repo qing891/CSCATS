@@ -46,6 +46,8 @@
     <main class="student-main">
       <slot />
     </main>
+
+    <AssistantFloat />
   </div>
 </template>
 
@@ -56,6 +58,7 @@ import { Bell, ChevronDown, MessageCircle } from 'lucide-vue-next'
 import { getMe, logout } from '@/api/auth'
 import { getUnreadCount } from '@/api/notifications'
 import { getFriendUnread } from '@/api/friends'
+import AssistantFloat from '@/components/AssistantFloat.vue'
 
 const route = useRoute()
 const router = useRouter()

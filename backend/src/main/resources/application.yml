@@ -44,3 +44,18 @@ ai:
   model: ${AI_MODEL:deepseek-chat}
   timeout: ${AI_TIMEOUT:2500}
   cache-hours: ${AI_CACHE_HOURS:24}
+
+# 悬浮 AI 竞赛助手：优先本地知识库，未命中时联网搜索
+assistant:
+  max-history: ${ASSISTANT_MAX_HISTORY:6}
+  max-message-length: ${ASSISTANT_MAX_MESSAGE_LENGTH:1000}
+  timeout-ms: ${ASSISTANT_TIMEOUT_MS:30000}
+  rate-limit-per-minute: ${ASSISTANT_RATE_LIMIT:20}
+
+# Tavily 联网搜索：未配置 key 时自动降级为本地知识库
+tavily:
+  enabled: ${TAVILY_ENABLED:false}
+  base-url: ${TAVILY_BASE_URL:https://api.tavily.com}
+  api-key: ${TAVILY_API_KEY:}
+  max-results: ${TAVILY_MAX_RESULTS:5}
+  timeout-ms: ${TAVILY_TIMEOUT_MS:8000}
