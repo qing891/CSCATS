@@ -1,0 +1,90 @@
+# CSCATS 一键部署编排
+# 使用方式：
+#   1. cp .env.example .env  并填写真实口令
+#   2. docker compose up -d --build
+# 说明：数据库仅在 mysql-data 卷首次初始化时执行 sql/ 下的脚本
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: cscats-mysql
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: cscats
+      MYSQL_USER: ${MYSQL_USER:-cscats}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_general_ci
+      - --default-time-zone=+08:00
+    volumes:
+      - mysql-data:/var/lib/mysql
+      # 初始化脚本按文件名顺序执行，仅首次启动生效
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - ./sql/seed_competition.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      # 需要演示数据（102 名学生、队伍、好友关系等）时取消下一行注释
+      # - ./sql/demo-data.sql:/docker-entrypoint-initdb.d/03-demo.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+    networks:
+      - cscats
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cscats-app:latest
+    container_name: cscats-app
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/cscats?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-cscats}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
+      FILE_UPLOAD_DIR: /app/data/uploads
+      # 日志落到挂载目录，便于宿主机查看与收集
+      LOGGING_FILE_NAME: /app/logs/cscats.log
+      LOGGING_LEVEL_COM_CSCATS: info
+      # AI 与联网搜索：未配置 key 时自动降级为本地知识库
+      AI_ENABLED: ${AI_ENABLED:-true}
+      AI_BASE_URL: ${AI_BASE_URL:-https://api.deepseek.com}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-deepseek-chat}
+      ASSISTANT_TIMEOUT_MS: ${ASSISTANT_TIMEOUT_MS:-30000}
+      TAVILY_ENABLED: ${TAVILY_ENABLED:-false}
+      TAVILY_API_KEY: ${TAVILY_API_KEY:-}
+      JAVA_OPTS: ${JAVA_OPTS:--Xms256m -Xmx512m}
+    volumes:
+      - ./data/uploads:/app/data/uploads
+      - ./logs:/app/logs
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - cscats
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: cscats-nginx
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-80}:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+    networks:
+      - cscats
+
+networks:
+  cscats:
+
+volumes:
+  mysql-data:
