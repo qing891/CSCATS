@@ -263,22 +263,25 @@ onMounted(async () => {
   height: 56px;
   border: none;
   border-radius: 50%;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  background: var(--color-primary);
   color: #fff;
   cursor: pointer;
-  box-shadow: 0 12px 28px rgba(99, 102, 241, 0.36);
-  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+  box-shadow: 0 10px 24px rgba(31, 107, 88, 0.28);
+  transition: transform var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
 }
 
 .assistant-fab:hover {
   transform: translateY(-2px);
-  box-shadow: 0 16px 32px rgba(99, 102, 241, 0.44);
+  background: var(--color-primary-hover);
+  box-shadow: 0 14px 30px rgba(31, 107, 88, 0.34);
 }
 
 .assistant-fab--active {
-  background: #fff;
+  background: var(--color-bg-surface);
   color: var(--color-text);
-  box-shadow: 0 10px 24px rgba(17, 24, 39, 0.16);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-md);
 }
 
 .assistant-panel {
@@ -291,9 +294,9 @@ onMounted(async () => {
   height: min(620px, calc(100vh - 140px));
   overflow: hidden;
   border: 1px solid var(--color-border);
-  border-radius: 18px;
-  background: #fff;
-  box-shadow: 0 24px 60px rgba(17, 24, 39, 0.2);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-md);
 }
 
 .assistant-header {
@@ -302,8 +305,8 @@ onMounted(async () => {
   justify-content: space-between;
   gap: var(--space-3);
   padding: 14px 16px;
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.08));
-  border-bottom: 1px solid var(--color-border);
+  background: var(--color-primary-soft);
+  border-bottom: 1px solid var(--c-primary-200);
 }
 
 .assistant-header__main {
@@ -318,8 +321,8 @@ onMounted(async () => {
   place-items: center;
   width: 34px;
   height: 34px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
   color: #fff;
   flex-shrink: 0;
 }
@@ -363,15 +366,15 @@ onMounted(async () => {
 }
 
 .icon-btn:hover {
-  background: rgba(255, 255, 255, 0.8);
-  color: var(--color-text);
+  background: rgba(255, 255, 255, 0.75);
+  color: var(--color-primary-active);
 }
 
 .assistant-body {
   flex: 1;
   overflow-y: auto;
   padding: 16px 14px 8px;
-  background: #f7f8fc;
+  background: var(--color-bg-page);
 }
 
 .message {
@@ -391,21 +394,21 @@ onMounted(async () => {
   width: 26px;
   height: 26px;
   margin-top: 2px;
-  border-radius: 8px;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
   color: #fff;
   flex-shrink: 0;
 }
 
 .bubble-avatar--user {
-  background: #e8eaf3;
+  background: var(--color-bg-muted);
   color: var(--color-text-secondary);
 }
 
 .bubble {
   max-width: 82%;
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   font-size: var(--text-sm);
   line-height: 1.65;
   word-break: break-word;
@@ -414,14 +417,14 @@ onMounted(async () => {
 .bubble--assistant {
   position: relative;
   border: 1px solid var(--color-border);
-  border-top-left-radius: 4px;
-  background: #fff;
+  border-top-left-radius: var(--radius-xs);
+  background: var(--color-bg-surface);
   color: var(--color-text);
 }
 
 .bubble--user {
-  border-top-right-radius: 4px;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  border-top-right-radius: var(--radius-xs);
+  background: var(--color-primary);
   color: #fff;
   white-space: pre-wrap;
 }
@@ -437,7 +440,7 @@ onMounted(async () => {
 
 .sources a {
   overflow: hidden;
-  color: #6366f1;
+  color: var(--color-primary);
   font-size: var(--text-xs);
   text-decoration: none;
   text-overflow: ellipsis;
@@ -445,6 +448,7 @@ onMounted(async () => {
 }
 
 .sources a:hover {
+  color: var(--color-primary-hover);
   text-decoration: underline;
 }
 
@@ -452,21 +456,21 @@ onMounted(async () => {
   display: inline-block;
   margin-top: 8px;
   padding: 1px 7px;
-  border-radius: 999px;
-  background: #eef0ff;
-  color: #6366f1;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
   font-size: 11px;
   line-height: 18px;
 }
 
 .mode-tag--web {
-  background: #e8f7ef;
-  color: #0f9d58;
+  background: var(--c-success-soft);
+  color: var(--c-success);
 }
 
 .mode-tag--local {
-  background: #f1f2f6;
-  color: #6b7280;
+  background: var(--color-bg-muted);
+  color: var(--color-text-secondary);
 }
 
 .typing {
@@ -480,7 +484,7 @@ onMounted(async () => {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #a5b4fc;
+  background: var(--c-primary-300);
   animation: typing 1.1s infinite ease-in-out;
 }
 
@@ -502,21 +506,22 @@ onMounted(async () => {
   flex-wrap: wrap;
   gap: 6px;
   padding: 8px 14px;
-  background: #f7f8fc;
+  background: var(--color-bg-page);
 }
 
 .suggestions button {
   padding: 5px 10px;
-  border: 1px solid rgba(99, 102, 241, 0.28);
-  border-radius: 999px;
-  background: #fff;
-  color: #4f46e5;
+  border: 1px solid var(--c-primary-200);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-surface);
+  color: var(--color-primary);
   font-size: var(--text-xs);
   cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out);
 }
 
 .suggestions button:hover {
-  background: #eef0ff;
+  background: var(--color-primary-soft);
 }
 
 .assistant-footer {
@@ -525,7 +530,7 @@ onMounted(async () => {
   gap: 8px;
   padding: 10px 14px 6px;
   border-top: 1px solid var(--color-border);
-  background: #fff;
+  background: var(--color-bg-surface);
 }
 
 .assistant-input {
@@ -533,20 +538,21 @@ onMounted(async () => {
   max-height: 96px;
   padding: 9px 11px;
   border: 1px solid var(--color-border);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   outline: none;
-  background: #f7f8fc;
+  background: var(--color-bg-page);
   color: var(--color-text);
   font-family: inherit;
   font-size: var(--text-sm);
   line-height: 1.5;
   resize: none;
-  transition: border-color var(--dur-fast) var(--ease-out);
+  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
 }
 
 .assistant-input:focus {
-  border-color: #a5b4fc;
-  background: #fff;
+  border-color: var(--c-primary-300);
+  background: var(--color-bg-surface);
+  box-shadow: var(--ring-focus);
 }
 
 .send-btn {
@@ -555,11 +561,16 @@ onMounted(async () => {
   width: 38px;
   height: 38px;
   border: none;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
   color: #fff;
   cursor: pointer;
   flex-shrink: 0;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.send-btn:hover:not(:disabled) {
+  background: var(--color-primary-hover);
 }
 
 .send-btn:disabled {
@@ -570,7 +581,7 @@ onMounted(async () => {
 .assistant-tip {
   margin: 0;
   padding: 0 14px 10px;
-  color: #9ca3af;
+  color: var(--color-text-disabled);
   font-size: 11px;
   line-height: 1.5;
 }
@@ -603,14 +614,15 @@ onMounted(async () => {
 }
 
 .md-body :deep(a) {
-  color: #4f46e5;
+  color: var(--color-primary);
   text-decoration: underline;
 }
 
 .md-body :deep(code) {
   padding: 1px 5px;
-  border-radius: 4px;
-  background: #eef0f7;
+  border-radius: var(--radius-xs);
+  background: var(--color-bg-muted);
+  color: var(--c-primary-700);
   font-family: var(--font-mono);
   font-size: 12px;
 }
@@ -619,9 +631,9 @@ onMounted(async () => {
   overflow-x: auto;
   margin: 8px 0;
   padding: 10px;
-  border-radius: 8px;
-  background: #1e2130;
-  color: #e6e8f0;
+  border-radius: var(--radius-sm);
+  background: var(--c-neutral-800);
+  color: var(--c-neutral-50);
 }
 
 .md-body :deep(pre code) {
@@ -633,9 +645,9 @@ onMounted(async () => {
 .md-body :deep(blockquote) {
   margin: 8px 0;
   padding: 6px 10px;
-  border-left: 3px solid #a5b4fc;
-  border-radius: 0 6px 6px 0;
-  background: #f7f8fc;
+  border-left: 3px solid var(--c-primary-300);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--c-primary-50);
   color: var(--color-text-secondary);
 }
 
@@ -654,7 +666,7 @@ onMounted(async () => {
 }
 
 .md-body :deep(th) {
-  background: #f7f8fc;
+  background: var(--color-bg-muted);
   font-weight: var(--weight-strong);
 }
 
