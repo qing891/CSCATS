@@ -66,6 +66,48 @@ public class CompetitionKnowledgeBase {
     }
 
     /**
+     * 按等级精确筛选（S级 / A级 …），用于「有哪些 S 级竞赛」这类清单问题
+     */
+    public List<KnowledgeItem> byLevel(String level) {
+        String letter = normalizeLevelLetter(level);
+        if (letter == null) {
+            return Collections.emptyList();
+        }
+        List<KnowledgeItem> result = new ArrayList<>();
+        for (KnowledgeItem item : items) {
+            String itemLevel = item.getLevel() == null ? "" : item.getLevel().trim().toUpperCase();
+            if (itemLevel.startsWith(letter)) {
+                result.add(item);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 等级分布摘要：注入提示词，避免模型自行统计数量
+     */
+    public String buildLevelSummary() {
+        String[] levels = {"S级", "A级", "B级", "C级", "D级"};
+        StringBuilder builder = new StringBuilder();
+        for (String level : levels) {
+            if (builder.length() > 0) {
+                builder.append("，");
+            }
+            builder.append(level).append(" ").append(byLevel(level).size()).append(" 项");
+        }
+        return builder.toString();
+    }
+
+    private String normalizeLevelLetter(String level) {
+        if (isBlank(level)) {
+            return null;
+        }
+        char first = level.trim().toUpperCase().charAt(0);
+        boolean valid = (first >= 'A' && first <= 'D') || first == 'S';
+        return valid ? String.valueOf(first) : null;
+    }
+
+    /**
      * 按提问内容检索最相关的知识库条目
      *
      * @param question 用户提问

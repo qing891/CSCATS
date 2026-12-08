@@ -2,9 +2,9 @@
 FROM node:20-alpine AS web
 WORKDIR /app
 
-# 先复制依赖清单，利用 Docker 层缓存
+# 先复制依赖清单，利用 Docker 层缓存；npm 使用国内镜像加速
 COPY frontend/package.json frontend/package-lock.json ./frontend/
-RUN cd frontend && npm ci --no-audit --no-fund
+RUN cd frontend && npm ci --no-audit --no-fund --registry=https://registry.npmmirror.com
 
 # 复制前端源码；vite 的 outDir 为 ../backend/src/main/resources/static
 COPY frontend/ ./frontend/
@@ -15,6 +15,8 @@ FROM maven:3.9-eclipse-temurin-8 AS api
 WORKDIR /app
 
 COPY backend/pom.xml ./backend/
+# Maven 使用阿里云镜像，避免国内直连中央仓库超时
+COPY maven-settings.xml /root/.m2/settings.xml
 RUN cd backend && mvn -q -B -DskipTests dependency:go-offline
 
 COPY backend/src ./backend/src

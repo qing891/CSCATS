@@ -24,14 +24,14 @@ services:
       # 初始化脚本按文件名顺序执行，仅首次启动生效
       - ./sql/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
       - ./sql/seed_competition.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
-      # 需要演示数据（102 名学生、队伍、好友关系等）时取消下一行注释
-      # - ./sql/demo-data.sql:/docker-entrypoint-initdb.d/03-demo.sql:ro
+      # 演示数据（102 名学生、44 支队伍、S-D 分级重排）；不需要时注释掉
+      - ./sql/demo-data.sql:/docker-entrypoint-initdb.d/03-demo.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
       interval: 10s
       timeout: 5s
       retries: 12
-      start_period: 40s
+      start_period: 90s
     networks:
       - cscats
 

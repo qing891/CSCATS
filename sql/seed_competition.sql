@@ -7,6 +7,8 @@
 --   3. 仅用于初始化/演示环境，重复执行会先清理 1-84 号竞赛及其标签关联。
 -- ============================================================
 
+SET NAMES utf8mb4;
+
 USE `cscats`;
 
 DELETE FROM `competition_tag` WHERE `competition_id` BETWEEN 1 AND 84;

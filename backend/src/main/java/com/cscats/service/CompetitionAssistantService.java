@@ -19,6 +19,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * 悬浮 AI 竞赛助手：优先检索本地知识库，必要时调用大模型与 Tavily 联网搜索
@@ -29,6 +31,13 @@ public class CompetitionAssistantService {
 
     /** 模型判断知识库不足时返回的标记 */
     private static final String NEED_WEB = "__NEED_WEB__";
+
+    /** 等级提问，如“S级”“a级” */
+    private static final Pattern LEVEL_PATTERN = Pattern.compile("([SABCDsabcd])\\s*级");
+
+    /** 清单类意图：这类问题交给后端精确统计，不让模型自行数数 */
+    private static final Pattern LIST_INTENT_PATTERN =
+            Pattern.compile("有哪些|有哪|哪些|清单|列表|名单|汇总|多少|几个|几项|都有");
 
     private final CompetitionKnowledgeBase knowledgeBase;
     private final LlmChatService llmChatService;
@@ -58,6 +67,15 @@ public class CompetitionAssistantService {
             throw new BusinessException("问题不能超过 " + properties.getMaxMessageLength() + " 个字符");
         }
         checkRateLimit(userId);
+
+        // 等级清单类问题由后端精确统计，避免模型自行计数导致数量不一致
+        String level = extractLevel(message);
+        if (level != null && LIST_INTENT_PATTERN.matcher(message).find()) {
+            List<KnowledgeItem> levelItems = knowledgeBase.byLevel(level);
+            if (!levelItems.isEmpty()) {
+                return levelAnswer(level, levelItems, start);
+            }
+        }
 
         List<Map<String, String>> history = sanitizeHistory(request.getHistory());
         List<KnowledgeItem> matched = knowledgeBase.search(message, 3);
@@ -108,10 +126,55 @@ public class CompetitionAssistantService {
     }
 
     /**
+     * 等级清单直答：按知识库精确过滤，数量与条目一一对应
+     */
+    private AssistantChatVO levelAnswer(String level, List<KnowledgeItem> levelItems, long start) {
+        String normalizedLevel = level.toUpperCase() + "级";
+        StringBuilder builder = new StringBuilder();
+        builder.append("平台知识库中 **").append(normalizedLevel).append("** 竞赛共 **")
+                .append(levelItems.size()).append("** 项：\n\n");
+        int index = 1;
+        for (KnowledgeItem item : levelItems) {
+            builder.append(index++).append(". **").append(item.getName()).append("**");
+            if (!isBlank(item.getOrganizer())) {
+                builder.append(" — ").append(item.getOrganizer());
+            }
+            builder.append("\n");
+        }
+        builder.append("\n> 等级依据赛事影响力、主办层级与获奖认可度综合评估，仅供参考；")
+                .append("具体报名时间与赛程请以官网为准。\n");
+
+        AssistantChatVO vo = new AssistantChatVO();
+        vo.setReply(builder.toString());
+        vo.setMode("LOCAL");
+        vo.setSources(kbSources(levelItems));
+        vo.setRelatedItems(relatedItems(levelItems));
+        vo.setSuggestions(levelSuggestions(normalizedLevel));
+        vo.setAiEnabled(llmChatService.isAvailable());
+        vo.setWebEnabled(tavilySearchService.isAvailable());
+        vo.setKnowledgeVersion(knowledgeBase.getVersion());
+        vo.setKnowledgeUpdatedAt(knowledgeBase.getUpdatedAt());
+        vo.setElapsedMs(System.currentTimeMillis() - start);
+        return vo;
+    }
+
+    private String extractLevel(String message) {
+        Matcher matcher = LEVEL_PATTERN.matcher(message);
+        return matcher.find() ? matcher.group(1).toUpperCase() : null;
+    }
+
+    private List<String> levelSuggestions(String level) {
+        List<String> suggestions = new ArrayList<>();
+        suggestions.add(level + "竞赛的报名截止时间汇总？");
+        suggestions.add(level + "竞赛适合哪些专业？");
+        suggestions.add("各个等级的竞赛分别有哪些？");
+        return suggestions;
+    }
+
+    /**
      * 无模型时直接返回知识库摘要；若开启联网但未配置模型，则列出搜索到的链接
      */
-    private String localAnswer(String message, List<KnowledgeItem> matched, boolean webEnabled) {
-        StringBuilder builder = new StringBuilder();
+    private String localAnswer(String message, List<KnowledgeItem> matched, boolean webEnabled) {        StringBuilder builder = new StringBuilder();
         if (!matched.isEmpty()) {
             KnowledgeItem item = matched.get(0);
             builder.append("根据平台竞赛知识库，为你找到 **").append(item.getName()).append("**：\n\n");
@@ -169,6 +232,9 @@ public class CompetitionAssistantService {
                 .append("4. 不要编造报名时间、官网地址等具体事实；知识库中标注“平台基线”或“待官方公布”的时间仅供参考，")
                 .append("回答时必须提示以赛事官网为准；不确定时要明确说明。\n")
                 .append("5. 与竞赛无关的问题（闲聊、作业等），礼貌说明你只负责竞赛相关咨询。\n\n");
+
+        system.append("【平台等级分布】").append(knowledgeBase.buildLevelSummary())
+                .append("。涉及等级或数量的提问，必须严格按此数据回答，不得自行增减。\n\n");
 
         if (matched.isEmpty()) {
             system.append("【平台知识库】共收录 ").append(knowledgeBase.all().size()).append(" 项竞赛：\n")
